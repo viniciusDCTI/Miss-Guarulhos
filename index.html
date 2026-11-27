@@ -29,6 +29,7 @@ table{font-variant-numeric:tabular-nums}
 .tot{font-weight:800}
 tr.top3 td{background:var(--ouro-claro)}
 details summary{cursor:pointer;color:#6b6b6b;font-size:.85rem}
+details.cartao>summary{color:var(--tinta);font-size:1.15rem;font-weight:700}
 .mini td,.mini th{font-size:.82rem;padding:.25rem .5rem}
 .nav-pills .nav-link{color:var(--tinta);font-weight:600}.nav-pills .nav-link.active{background:var(--tinta);color:var(--ouro)}
 @media(max-width:640px){.podio{grid-template-columns:1fr}.pod.p1{order:-1}}
@@ -45,8 +46,7 @@ details summary{cursor:pointer;color:#6b6b6b;font-size:.85rem}
     <p class="text-secondary mb-0">Acompanhe o ranking das candidatas em tempo real. Cada jurado dá duas notas, <strong>Beleza Plástica</strong> e <strong>Simpatia e Elegância</strong> (de 6 a 10, de 0,5 em 0,5). A soma das duas é a nota do jurado, e o ranking usa a média de todos os jurados.</p>
   </section>
 
-  <section class="cartao p-3 p-md-4 mb-4 no-print">
-    <h2 class="fs-5 fw-bold mb-3">Como usar</h2>
+  <details class="cartao p-3 p-md-4 mb-3 no-print"><summary>Como usar</summary><div class="mt-3">
     <div class="row g-3">
       <div class="col-md-6 passo"><b>1</b><span>Os jurados lançam as notas na planilha do Google (uma linha por jurado e candidata).</span></div>
       <div class="col-md-6 passo"><b>2</b><span>Compartilhe a planilha como <em>“qualquer pessoa com o link”</em> e cole o link abaixo.</span></div>
@@ -54,7 +54,10 @@ details summary{cursor:pointer;color:#6b6b6b;font-size:.85rem}
       <div class="col-md-6 passo"><b>4</b><span>Sem internet? Envie o arquivo .xlsx baixado da planilha. Use <strong>Ver exemplo</strong> para testar.</span></div>
     </div>
     <p class="small text-secondary mt-3 mb-0">A planilha precisa ter colunas com os nomes <em>Candidata</em>, <em>Jurado</em>, <em>Beleza</em> e <em>Simpatia</em>. O sistema reconhece as colunas sozinho.</p>
-    <hr>
+    <div class="mt-3"><strong class="small">Quantos jurados?</strong><ul class="small text-secondary mb-0"><li>Pode ter 5 jurados ou menos. Não é preciso informar nada.</li><li>O sistema conta quantas avaliações cada candidata recebeu e adota como padrão o número mais comum (por exemplo, 4 e 4 e 4: o padrão é 4).</li><li>Se uma candidata tiver mais ou menos avaliações que o padrão, aparece um aviso: pode ter entrado uma nota errada, um nome de jurado diferente ou faltar lançar.</li></ul></div>
+  </div></details>
+
+  <details class="cartao p-3 p-md-4 mb-4 no-print"><summary>Link da planilha e opções</summary><div class="mt-3">
     <div class="row g-2">
       <div class="col-lg-8"><input id="link" class="form-control" placeholder="Cole o link da planilha do Google Sheets" value="https://docs.google.com/spreadsheets/d/15E3sipel4J_ZlefJgY7MqyHSG2l5vXrW3AFZbr2R0Gs/edit?resourcekey=&gid=1220697420#gid=1220697420"></div>
       <div class="col-lg-4 d-flex gap-2">
@@ -67,7 +70,7 @@ details summary{cursor:pointer;color:#6b6b6b;font-size:.85rem}
       <input class="form-check-input" type="checkbox" id="corte" onchange="desenhar()">
       <label class="form-check-label small" for="corte">Descartar a maior e a menor nota de cada candidata (precisa de 4 jurados ou mais)</label>
     </div>
-  </section>
+  </div></details>
 
   <div id="status" class="alert alert-light border small py-2 no-print">Aguardando a planilha. Cole o link e clique em Carregar.</div>
 
@@ -128,32 +131,36 @@ function exemplo(){
   $('status').textContent='Mostrando dados de exemplo (sorteados). Nada foi lido da planilha.';desenhar();
 }
 function calcular(){
-  const corte=$('corte').checked,jurados=new Set(aval.map(a=>norm(a.jur))),por={};
+  const corte=$('corte').checked,por={};
   aval.forEach(a=>(por[a.chave]=por[a.chave]||{chave:a.chave,cand:a.cand,ev:[]}).ev.push(a));
   const lista=Object.values(por).map(c=>{
     let ev=c.ev.slice().sort((x,y)=>(x.b+x.s)-(y.b+y.s));
     const cortou=corte&&ev.length>=4;if(cortou)ev=ev.slice(1,-1);
     const n=ev.length,sb=ev.reduce((t,e)=>t+e.b,0),ss=ev.reduce((t,e)=>t+e.s,0);
-    return{...c,n,cortou,mb:sb/n,ms:ss/n,soma:sb+ss,media:(sb+ss)/n,falta:jurados.size-c.ev.length};
+    return{...c,n,cortou,mb:sb/n,ms:ss/n,soma:sb+ss,media:(sb+ss)/n,qtd:c.ev.length};
   });
+  const freq={};lista.forEach(c=>freq[c.qtd]=(freq[c.qtd]||0)+1);
+  const padrao=+Object.keys(freq).sort((a,b)=>freq[b]-freq[a]||b-a)[0]||0;
+  lista.forEach(c=>{c.dif=c.qtd-padrao});
   lista.sort((a,b)=>b.media-a.media||b.mb-a.mb||b.ms-a.ms||(parseInt(a.chave)||0)-(parseInt(b.chave)||0));
-  return{lista,nj:jurados.size};
+  return{lista,nj:padrao};
 }
 function desenhar(){
   if(!aval.length)return;
   const{lista,nj}=calcular(),t3=lista.slice(0,3);
+  const tudo=lista.filter(c=>c.dif).map(c=>`${c.cand} tem ${c.qtd} nota(s), mas o padrão é ${nj}.`).concat(alertas);
   const ordem=[1,0,2].filter(i=>t3[i]);
   const podio=`<div class="podio mb-4">${ordem.map(i=>`<div class="pod p${i+1}"><div class="lugar">${i+1}º</div><div class="nome">${esc(t3[i].cand)}</div><div class="nota">${f1(t3[i].media)}</div><div class="small opacity-75">média final</div></div>`).join('')}</div>`;
   const linhas=lista.map((c,i)=>{
     const det=c.ev.slice().sort((x,y)=>x.jur.localeCompare(y.jur)).map(e=>`<tr><td>${esc(e.jur)}</td><td>${f1(e.b)}</td><td>${f1(e.s)}</td><td><strong>${f1(e.b+e.s)}</strong></td></tr>`).join('');
-    return`<tr class="${i<3?'top3':''}"><td class="pos">${i+1}º</td><td><strong>${esc(c.cand)}</strong>${c.falta>0?`<div class="small text-warning-emphasis">⏳ faltam ${c.falta} jurado(s)</div>`:''}
+    return`<tr class="${i<3?'top3':''}"><td class="pos">${i+1}º</td><td><strong>${esc(c.cand)}</strong>${c.dif?`<div class="small text-danger fw-semibold">⚠️ Tem ${c.qtd} nota(s), mas o padrão é ${nj}: ${c.dif<0?'pode ter entrado uma nota errada ou falta lançar.':'há nota a mais, confira se não foi duplicada.'}</div>`:''}
       <details data-k="${esc(c.chave)}" ${abertos.has(c.chave)?'open':''}><summary>Notas por jurado</summary><table class="mini table table-sm mb-0"><thead><tr><th>Jurado</th><th>Beleza</th><th>Simpatia</th><th>Total</th></tr></thead><tbody>${det}</tbody></table>${c.cortou?'<div class="small text-secondary">Maior e menor nota descartadas no cálculo.</div>':''}</details></td>
-      <td class="text-center">${f1(c.mb)}</td><td class="text-center">${f1(c.ms)}</td><td class="text-center">${f1(c.soma)}</td><td class="text-center tot">${f1(c.media)}</td><td class="text-center">${c.n}/${nj}</td></tr>`}).join('');
+      <td class="text-center">${f1(c.mb)}</td><td class="text-center">${f1(c.ms)}</td><td class="text-center">${f1(c.soma)}</td><td class="text-center tot">${f1(c.media)}</td><td class="text-center">${c.qtd}/${nj}</td></tr>`}).join('');
   const html=`<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3 no-print"><h2 class="fs-4 fw-bold mb-0">Ranking geral</h2><div class="d-flex gap-2"><button class="btn btn-sm btn-outline-dark" onclick="window.print()">Imprimir</button><button class="btn btn-sm btn-success" onclick="exportar()">Exportar Excel</button></div></div>
   ${podio}
   <div class="cartao table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Pos.</th><th>Candidata</th><th class="text-center">Média Beleza</th><th class="text-center">Média Simpatia</th><th class="text-center">Soma</th><th class="text-center">Média final</th><th class="text-center">Jurados</th></tr></thead><tbody>${linhas}</tbody></table></div>
-  <p class="small text-secondary mt-2">${lista.length} candidata(s) e ${nj} jurado(s) com notas lançadas. Média final = soma das duas notas, em média, entre os jurados (máximo 20).</p>
-  ${alertas.length?`<div class="alert alert-warning no-print"><strong>⚠️ ${alertas.length} aviso(s) nos dados</strong><ul class="mb-0 small">${alertas.slice(0,15).map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>`:''}`;
+  <p class="small text-secondary mt-2">${lista.length} candidata(s). Padrão detectado: ${nj} nota(s) por candidata. Média final = soma das duas notas, em média, entre os jurados (máximo 20).</p>
+  ${tudo.length?`<div class="alert alert-warning no-print"><strong>⚠️ ${tudo.length} aviso(s) nos dados</strong><ul class="mb-0 small">${tudo.slice(0,15).map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>`:''}`;
   if(html===ultimo)return;ultimo=html;$('resultado').innerHTML=html;
 }
 $('resultado').addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k===undefined)return;e.target.open?abertos.add(k):abertos.delete(k);ultimo=''},true);
