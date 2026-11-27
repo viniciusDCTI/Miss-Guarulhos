@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apuração Miss Guarulhos</title>
+<link rel="icon" href="logo.png">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ouro:#c9962b;--ouro-claro:#f6ecd2;--tinta:#161616;--fundo:#f5f4f1;--bs-body-font-family:'Montserrat',system-ui,sans-serif}
+body{background:var(--fundo);color:var(--tinta)}
+.topo{background:#fff;border-bottom:3px solid var(--ouro)}
+.topo img{max-height:84px;max-width:100%}
+.btn-ouro{background:var(--ouro);border-color:var(--ouro);color:#fff;font-weight:600}
+.btn-ouro:hover{background:#a97d1f;border-color:#a97d1f;color:#fff}
+.cartao{background:#fff;border:1px solid #e6e2d8;border-radius:14px}
+.passo{display:flex;gap:12px;align-items:flex-start}
+.passo b{flex:0 0 30px;height:30px;border-radius:50%;background:var(--tinta);color:var(--ouro);display:grid;place-items:center;font-size:14px}
+.podio{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:14px;align-items:end}
+.pod{border-radius:14px;padding:18px 12px;text-align:center;background:#fff;border:2px solid #e6e2d8}
+.pod.p1{background:var(--tinta);color:#fff;border-color:var(--ouro);padding-top:30px;padding-bottom:30px}
+.pod .lugar{font-weight:800;font-size:2.2rem;line-height:1;color:var(--ouro)}
+.pod .nome{font-weight:600;margin-top:6px}
+.pod .nota{font-size:1.5rem;font-weight:800}
+.pod.p2{border-color:#9aa3ad}.pod.p3{border-color:#b86b34}
+table{font-variant-numeric:tabular-nums}
+.pos{font-weight:800;color:var(--ouro);font-size:1.15rem}
+.tot{font-weight:800}
+tr.top3 td{background:var(--ouro-claro)}
+details summary{cursor:pointer;color:#6b6b6b;font-size:.85rem}
+.mini td,.mini th{font-size:.82rem;padding:.25rem .5rem}
+.nav-pills .nav-link{color:var(--tinta);font-weight:600}.nav-pills .nav-link.active{background:var(--tinta);color:var(--ouro)}
+@media(max-width:640px){.podio{grid-template-columns:1fr}.pod.p1{order:-1}}
+@media print{.no-print{display:none!important}body{background:#fff}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+<header class="topo py-2 text-center"><img src="logo.png" alt="Miss Guarulhos"></header>
+
+<main class="container py-4" style="max-width:1050px">
+  <section class="mb-4">
+    <h1 class="fw-800 fs-2" style="font-weight:800">Apuração do concurso</h1>
+    <p class="text-secondary mb-0">Acompanhe o ranking das candidatas em tempo real. Cada jurado dá duas notas, <strong>Beleza Plástica</strong> e <strong>Simpatia e Elegância</strong> (de 6 a 10, de 0,5 em 0,5). A soma das duas é a nota do jurado, e o ranking usa a média de todos os jurados.</p>
+  </section>
+
+  <section class="cartao p-3 p-md-4 mb-4 no-print">
+    <h2 class="fs-5 fw-bold mb-3">Como usar</h2>
+    <div class="row g-3">
+      <div class="col-md-6 passo"><b>1</b><span>Os jurados lançam as notas na planilha do Google (uma linha por jurado e candidata).</span></div>
+      <div class="col-md-6 passo"><b>2</b><span>Compartilhe a planilha como <em>“qualquer pessoa com o link”</em> e cole o link abaixo.</span></div>
+      <div class="col-md-6 passo"><b>3</b><span>Clique em <strong>Carregar</strong>. O ranking atualiza sozinho a cada 10 segundos.</span></div>
+      <div class="col-md-6 passo"><b>4</b><span>Sem internet? Envie o arquivo .xlsx baixado da planilha. Use <strong>Ver exemplo</strong> para testar.</span></div>
+    </div>
+    <p class="small text-secondary mt-3 mb-0">A planilha precisa ter colunas com os nomes <em>Candidata</em>, <em>Jurado</em>, <em>Beleza</em> e <em>Simpatia</em>. O sistema reconhece as colunas sozinho.</p>
+    <hr>
+    <div class="row g-2">
+      <div class="col-lg-8"><input id="link" class="form-control" placeholder="Cole o link da planilha do Google Sheets" value="https://docs.google.com/spreadsheets/d/15E3sipel4J_ZlefJgY7MqyHSG2l5vXrW3AFZbr2R0Gs/edit?resourcekey=&gid=1220697420#gid=1220697420"></div>
+      <div class="col-lg-4 d-flex gap-2">
+        <button class="btn btn-ouro flex-fill" onclick="carregar()">Carregar</button>
+        <label class="btn btn-outline-dark mb-0">Enviar .xlsx<input type="file" id="arq" accept=".xlsx,.xls,.csv" hidden onchange="lerArquivo(this)"></label>
+        <button class="btn btn-outline-secondary" onclick="exemplo()">Ver exemplo</button>
+      </div>
+    </div>
+    <div class="form-check form-switch mt-3">
+      <input class="form-check-input" type="checkbox" id="corte" onchange="desenhar()">
+      <label class="form-check-label small" for="corte">Descartar a maior e a menor nota de cada candidata (precisa de 4 jurados ou mais)</label>
+    </div>
+  </section>
+
+  <div id="status" class="alert alert-light border small py-2 no-print">Aguardando a planilha. Cole o link e clique em Carregar.</div>
+
+  <div id="resultado"></div>
+</main>
+
+<footer class="text-center small text-secondary pb-4">Critério de desempate: maior média em Beleza Plástica, depois em Simpatia e Elegância.</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const m=String(v??'').replace(',','.').match(/\d+(\.\d+)?/);return m?parseFloat(m[0]):NaN};
+const f1=n=>n.toFixed(2).replace('.',',');
+let aval=[],alertas=[],timer=null,ultimo='',abertos=new Set();
+
+function carregar(){
+  const m=$('link').value.match(/\/d\/([\w-]+)/);
+  if(!m){alert('Cole o link completo da planilha do Google Sheets.');return}
+  const url=`https://docs.google.com/spreadsheets/d/${m[1]}/export?format=xlsx`;
+  const buscar=()=>fetch(url).then(r=>r.arrayBuffer()).then(b=>processar(XLSX.read(new Uint8Array(b),{type:'array'}),'Google Sheets'))
+    .catch(()=>{$('status').innerHTML='⚠️ Não consegui abrir a planilha. Confira o link e se ela está compartilhada como “qualquer pessoa com o link”.'});
+  $('status').textContent='Carregando a planilha...';
+  clearInterval(timer);buscar();timer=setInterval(buscar,10000);
+}
+function lerArquivo(i){
+  const f=i.files[0];if(!f)return;clearInterval(timer);
+  const r=new FileReader();r.onload=()=>processar(XLSX.read(new Uint8Array(r.result),{type:'array'}),f.name);r.readAsArrayBuffer(f);
+}
+function processar(wb,origem){
+  alertas=[];let achou=false;const mapa={};
+  for(const sn of wb.SheetNames){
+    const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{defval:null});
+    if(!rows.length)continue;
+    const cols=Object.keys(rows[0]),ach=t=>cols.find(c=>t.some(x=>norm(c).includes(x)));
+    const cB=ach(['beleza']),cS=ach(['simpatia']),cJ=ach(['jurad','avaliador']),cC=ach(['candidat','competidor','numero','n°','nº']);
+    if(!cB||!cS||!cJ||!cC)continue;
+    achou=true;
+    rows.forEach((r,i)=>{
+      const cand=String(r[cC]??'').trim(),jur=String(r[cJ]??'').trim();
+      if(!cand||!jur)return;
+      const b=num(r[cB]),s=num(r[cS]);
+      if(isNaN(b)||isNaN(s)){alertas.push(`Aba ${sn}, linha ${i+2}: ${jur} deixou uma das notas da candidata ${cand} em branco. Avaliação ignorada.`);return}
+      [['Beleza Plástica',b],['Simpatia e Elegância',s]].forEach(([n,v])=>{if(v<6||v>10)alertas.push(`Aba ${sn}, linha ${i+2}: nota de ${n} fora de 6 a 10 (${v}), dada por ${jur} à candidata ${cand}.`)});
+      const nn=cand.match(/^\D*(\d+)\D*$/),chave=nn?String(parseInt(nn[1],10)):norm(cand),k=chave+'|'+norm(jur);
+      if(mapa[k])alertas.push(`Aba ${sn}, linha ${i+2}: ${jur} avaliou a candidata ${cand} mais de uma vez. Vale a última linha.`);
+      mapa[k]={chave,cand:nn?'Candidata nº '+nn[1].padStart(2,'0'):cand,jur,b,s};
+    });
+  }
+  if(!achou){$('status').innerHTML='⚠️ Não encontrei colunas de Candidata, Jurado, Beleza e Simpatia em nenhuma aba.';return}
+  aval=Object.values(mapa);
+  $('status').innerHTML=`🟢 Dados de ${esc(origem)} atualizados às ${new Date().toLocaleTimeString('pt-BR')}.`;
+  desenhar();
+}
+function exemplo(){
+  clearInterval(timer);const J=['Jurado A','Jurado B','Jurado C','Jurado D','Jurado E'];alertas=[];aval=[];
+  for(let c=1;c<=11;c++)J.forEach(j=>{if(c===11&&j==='Jurado E')return;const r=()=>6+Math.floor(Math.random()*9)/2;aval.push({chave:String(c),cand:'Candidata nº '+String(c).padStart(2,'0'),jur:j,b:r(),s:r()})});
+  $('status').textContent='Mostrando dados de exemplo (sorteados). Nada foi lido da planilha.';desenhar();
+}
+function calcular(){
+  const corte=$('corte').checked,jurados=new Set(aval.map(a=>norm(a.jur))),por={};
+  aval.forEach(a=>(por[a.chave]=por[a.chave]||{chave:a.chave,cand:a.cand,ev:[]}).ev.push(a));
+  const lista=Object.values(por).map(c=>{
+    let ev=c.ev.slice().sort((x,y)=>(x.b+x.s)-(y.b+y.s));
+    const cortou=corte&&ev.length>=4;if(cortou)ev=ev.slice(1,-1);
+    const n=ev.length,sb=ev.reduce((t,e)=>t+e.b,0),ss=ev.reduce((t,e)=>t+e.s,0);
+    return{...c,n,cortou,mb:sb/n,ms:ss/n,soma:sb+ss,media:(sb+ss)/n,falta:jurados.size-c.ev.length};
+  });
+  lista.sort((a,b)=>b.media-a.media||b.mb-a.mb||b.ms-a.ms||(parseInt(a.chave)||0)-(parseInt(b.chave)||0));
+  return{lista,nj:jurados.size};
+}
+function desenhar(){
+  if(!aval.length)return;
+  const{lista,nj}=calcular(),t3=lista.slice(0,3);
+  const ordem=[1,0,2].filter(i=>t3[i]);
+  const podio=`<div class="podio mb-4">${ordem.map(i=>`<div class="pod p${i+1}"><div class="lugar">${i+1}º</div><div class="nome">${esc(t3[i].cand)}</div><div class="nota">${f1(t3[i].media)}</div><div class="small opacity-75">média final</div></div>`).join('')}</div>`;
+  const linhas=lista.map((c,i)=>{
+    const det=c.ev.slice().sort((x,y)=>x.jur.localeCompare(y.jur)).map(e=>`<tr><td>${esc(e.jur)}</td><td>${f1(e.b)}</td><td>${f1(e.s)}</td><td><strong>${f1(e.b+e.s)}</strong></td></tr>`).join('');
+    return`<tr class="${i<3?'top3':''}"><td class="pos">${i+1}º</td><td><strong>${esc(c.cand)}</strong>${c.falta>0?`<div class="small text-warning-emphasis">⏳ faltam ${c.falta} jurado(s)</div>`:''}
+      <details data-k="${esc(c.chave)}" ${abertos.has(c.chave)?'open':''}><summary>Notas por jurado</summary><table class="mini table table-sm mb-0"><thead><tr><th>Jurado</th><th>Beleza</th><th>Simpatia</th><th>Total</th></tr></thead><tbody>${det}</tbody></table>${c.cortou?'<div class="small text-secondary">Maior e menor nota descartadas no cálculo.</div>':''}</details></td>
+      <td class="text-center">${f1(c.mb)}</td><td class="text-center">${f1(c.ms)}</td><td class="text-center">${f1(c.soma)}</td><td class="text-center tot">${f1(c.media)}</td><td class="text-center">${c.n}/${nj}</td></tr>`}).join('');
+  const html=`<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3 no-print"><h2 class="fs-4 fw-bold mb-0">Ranking geral</h2><div class="d-flex gap-2"><button class="btn btn-sm btn-outline-dark" onclick="window.print()">Imprimir</button><button class="btn btn-sm btn-success" onclick="exportar()">Exportar Excel</button></div></div>
+  ${podio}
+  <div class="cartao table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Pos.</th><th>Candidata</th><th class="text-center">Média Beleza</th><th class="text-center">Média Simpatia</th><th class="text-center">Soma</th><th class="text-center">Média final</th><th class="text-center">Jurados</th></tr></thead><tbody>${linhas}</tbody></table></div>
+  <p class="small text-secondary mt-2">${lista.length} candidata(s) e ${nj} jurado(s) com notas lançadas. Média final = soma das duas notas, em média, entre os jurados (máximo 20).</p>
+  ${alertas.length?`<div class="alert alert-warning no-print"><strong>⚠️ ${alertas.length} aviso(s) nos dados</strong><ul class="mb-0 small">${alertas.slice(0,15).map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>`:''}`;
+  if(html===ultimo)return;ultimo=html;$('resultado').innerHTML=html;
+}
+$('resultado').addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k===undefined)return;e.target.open?abertos.add(k):abertos.delete(k);ultimo=''},true);
+function exportar(){
+  const{lista}=calcular(),wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(lista.map((c,i)=>({'Posição':i+1,'Candidata':c.cand,'Média Beleza Plástica':+c.mb.toFixed(2),'Média Simpatia e Elegância':+c.ms.toFixed(2),'Soma':c.soma,'Média final':+c.media.toFixed(2),'Jurados':c.n}))),'Ranking');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(aval.map(a=>({'Candidata':a.cand,'Jurado':a.jur,'Beleza Plástica':a.b,'Simpatia e Elegância':a.s,'Total':a.b+a.s}))),'Notas por jurado');
+  XLSX.writeFile(wb,'Ranking_Miss_Guarulhos.xlsx');
+}
+</script>
+</body>
+</html>
