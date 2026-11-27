@@ -4,6 +4,442 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Apuração Miss Guarulhos</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ouro:#c9962b;--ouro-claro:#f6ecd2;--tinta:#161616;--fundo:#f5f4f1;--bs-body-font-family:'Montserrat',system-ui,sans-serif}
+body{background:var(--fundo);color:var(--tinta)}
+.topo{background:#fff;border-bottom:3px solid var(--ouro);position:relative}
+.topo img{max-height:84px;max-width:100%}
+.btn-menu{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;padding:0;border:2px solid var(--tinta);border-radius:10px;background:#fff;color:var(--tinta)}
+.btn-menu:hover,.btn-menu:focus-visible{background:var(--tinta);color:var(--ouro);border-color:var(--tinta)}
+.btn-menu svg{width:24px;height:24px}
+.painel-menu{--bs-offcanvas-width:min(560px,100vw)}
+.painel-menu .offcanvas-header{border-bottom:3px solid var(--ouro)}
+.painel-menu .offcanvas-title{font-weight:800}
+.painel-menu h3{font-size:1.1rem;font-weight:700}
+.btn-ouro{background:var(--ouro);border-color:var(--ouro);color:#fff;font-weight:600}
+.btn-ouro:hover{background:#a97d1f;border-color:#a97d1f;color:#fff}
+.cartao{background:#fff;border:1px solid #e6e2d8;border-radius:14px}
+.passo{display:flex;gap:12px;align-items:flex-start}
+.passo b{flex:0 0 30px;height:30px;border-radius:50%;background:var(--tinta);color:var(--ouro);display:grid;place-items:center;font-size:14px}
+
+/* Pódio: três degraus de alturas diferentes */
+.podio{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:end;max-width:760px;margin:10px auto 0}
+.pod{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:18px 10px;border-radius:16px 16px 0 0;background:#fff;border:2px solid #e6e2d8;border-bottom:0;box-shadow:0 -4px 18px rgba(0,0,0,.06)}
+.pod .medalha{font-size:2.2rem;line-height:1}
+.pod .lugar{font-weight:800;font-size:2.4rem;line-height:1;color:var(--ouro);margin-top:6px}
+.pod .nome{font-weight:600;margin-top:10px;line-height:1.2}
+.pod .nota{font-size:1.6rem;font-weight:800;margin-top:auto;padding-top:12px}
+.pod .rot{font-size:.75rem;opacity:.7}
+.pod.p1{min-height:320px;background:linear-gradient(180deg,#2a2a2a,var(--tinta));color:#fff;border-color:var(--ouro);padding-top:26px}
+.pod.p1 .medalha{font-size:2.8rem}
+.pod.p1 .lugar{font-size:3rem}
+.pod.p1 .nota{color:var(--ouro);font-size:2rem}
+.pod.p2{min-height:240px;border-color:#9aa3ad}
+.pod.p3{min-height:185px;border-color:#b86b34}
+.base-podio{max-width:760px;margin:0 auto 8px;height:12px;border-radius:0 0 10px 10px;background:var(--ouro)}
+
+table{font-variant-numeric:tabular-nums}
+.pos{font-weight:800;color:var(--ouro);font-size:1.15rem}
+.tot{font-weight:800}
+tr.top3 td{background:var(--ouro-claro)}
+details summary{cursor:pointer;color:#6b6b6b;font-size:.85rem}
+.mini td,.mini th{font-size:.82rem;padding:.25rem .5rem}
+.nav-pills .nav-link{color:var(--tinta);font-weight:600}
+.nav-pills .nav-link.active{background:var(--tinta);color:var(--ouro)}
+@media(max-width:640px){
+  .topo img{max-height:64px}
+  .podio{gap:6px}
+  .pod{padding:12px 4px}
+  .pod .nome{font-size:.8rem}
+  .pod .lugar{font-size:1.8rem}.pod.p1 .lugar{font-size:2.2rem}
+  .pod .medalha,.pod.p1 .medalha{font-size:1.8rem}
+  .pod .nota,.pod.p1 .nota{font-size:1.2rem}
+  .pod.p1{min-height:270px}.pod.p2{min-height:210px}.pod.p3{min-height:160px}
+}
+@media print{.no-print{display:none!important}body{background:#fff}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+</head>
+<body>
+<header class="topo py-2 text-center">
+  <button class="btn-menu no-print" type="button" data-bs-toggle="offcanvas" data-bs-target="#menu" aria-controls="menu" aria-label="Abrir menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+  <img src="logo.png" alt="Miss Guarulhos">
+</header>
+
+<!-- Menu lateral: link da planilha e instruções -->
+<div class="offcanvas offcanvas-start painel-menu no-print" tabindex="-1" id="menu" aria-labelledby="menuTitulo">
+  <div class="offcanvas-header">
+    <h2 class="offcanvas-title fs-5" id="menuTitulo">Menu</h2>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fechar menu"></button>
+  </div>
+  <div class="offcanvas-body">
+
+    <section class="mb-4">
+      <h3>Link da planilha e opções</h3>
+      <div class="row g-2">
+        <div class="col-12"><input id="link" class="form-control" placeholder="Cole o link da planilha do Google Sheets" value="https://docs.google.com/spreadsheets/d/15E3sipel4J_ZlefJgY7MqyHSG2l5vXrW3AFZbr2R0Gs/edit?resourcekey=&gid=1220697420#gid=1220697420"></div>
+        <div class="col-12 d-flex flex-wrap gap-2">
+          <button class="btn btn-ouro flex-fill" onclick="carregar();fecharMenu()">Recarregar</button>
+          <label class="btn btn-outline-dark mb-0">Enviar .xlsx<input type="file" id="arq" accept=".xlsx,.xls,.csv" hidden onchange="lerArquivo(this)"></label>
+          <button class="btn btn-outline-secondary" onclick="exemplo();fecharMenu()">Ver exemplo</button>
+        </div>
+      </div>
+      <div class="form-check form-switch mt-3">
+        <input class="form-check-input" type="checkbox" id="corte" onchange="desenhar()">
+        <label class="form-check-label small" for="corte">Descartar a maior e a menor nota de cada candidata (precisa de 4 jurados ou mais)</label>
+      </div>
+    </section>
+
+    <section>
+      <h3>Como usar</h3>
+      <div class="row g-3">
+        <div class="col-12 passo"><b>1</b><span>Cada jurado responde ao <strong>seu próprio formulário</strong>. As respostas de cada formulário caem em uma aba da planilha (<em>Respostas ao formulário 1</em>, <em>2</em>, <em>3</em>…).</span></div>
+        <div class="col-12 passo"><b>2</b><span>A planilha precisa estar compartilhada como <em>“qualquer pessoa com o link”</em>. O link já vem salvo na página.</span></div>
+        <div class="col-12 passo"><b>3</b><span>A página carrega sozinha ao abrir e o ranking atualiza a cada 10 segundos. Se trocar o link, clique em <strong>Recarregar</strong>.</span></div>
+        <div class="col-12 passo"><b>4</b><span>Sem internet? Envie o arquivo .xlsx baixado da planilha. Use <strong>Ver exemplo</strong> para testar.</span></div>
+      </div>
+      <p class="small text-secondary mt-3 mb-0">Em cada aba, as colunas de nota devem começar com <em>Beleza Plástica</em> e <em>Simpatia e Elegância</em>, seguidas do nome da candidata, por exemplo <em>Beleza Plástica - Miss Fulana 1</em>. O número da candidata (1, 2, 3…) segue a lista de finalistas. Em 2026 o nome dela aparece no pódio; a partir de 2027 as candidatas são identificadas só pelo número (ex.: <em>Candidata nº 01</em>), a menos que se cadastre uma lista nova. Campos vazios (de perguntas que saíram do formulário) são ignorados. O jurado é identificado pelo número da aba (aba 1 = Jurado 1), ou pela coluna <em>Jurado</em>, se ela estiver preenchida. O formato antigo (uma linha por jurado e candidata) continua funcionando.</p>
+      <div class="mt-3"><strong class="small">Quantos jurados?</strong><ul class="small text-secondary mb-0"><li>Pode ter 5 jurados ou menos. Não é preciso informar nada.</li><li>O sistema conta quantas avaliações cada candidata recebeu e adota como padrão o número mais comum (por exemplo, 4 e 4 e 4: o padrão é 4).</li><li>Se uma candidata tiver mais ou menos avaliações que o padrão, aparece um aviso: pode ter entrado uma nota errada, um nome diferente ou faltar lançar.</li><li>Se um jurado enviar o formulário mais de uma vez, vale a resposta mais recente.</li></ul></div>
+      <div class="mt-3"><strong class="small">Edições por ano</strong><ul class="small text-secondary mb-0"><li>Cada resposta pertence à edição do ano em que foi enviada (coluna <em>Carimbo de data/hora</em> da planilha).</li><li>O ranking mostra só a edição do ano atual. Em 1º de janeiro a página começa vazia e já fica aberta para as respostas da nova edição, sem precisar mexer em nada.</li><li>As edições anteriores continuam guardadas na planilha e podem ser baixadas em Excel no quadro <em>Edições anteriores</em>, no fim da página.</li><li>Não apague as respostas antigas nem a coluna de data da planilha: é ela que separa uma edição da outra.</li></ul></div>
+    </section>
+
+  </div>
+</div>
+
+<main class="container py-4" style="max-width:1050px">
+  <section class="mb-4">
+    <h1 class="fw-800 fs-2" style="font-weight:800">Apuração do concurso</h1>
+    <p class="text-secondary mb-0">Acompanhe o ranking das candidatas em tempo real. Cada jurado dá duas notas, <strong>Beleza Plástica</strong> e <strong>Simpatia e Elegância</strong> (de 6 a 10, de 0,5 em 0,5). A soma das duas é a nota do jurado, e o ranking usa a soma das notas de todos os jurados.</p>
+  </section>
+
+  <div id="status" class="alert alert-light border small py-2 no-print">Carregando a planilha...</div>
+
+  <div id="resultado"></div>
+  <div id="edicoes"></div>
+</main>
+
+<footer class="text-center small text-secondary pb-4">Critério de desempate: maior soma em Beleza Plástica, depois em Simpatia e Elegância. Se ainda houver igualdade, as candidatas ficam empatadas na mesma posição e a organização decide.</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let convertidas=0;
+/* Fecha o menu lateral (usado depois de Recarregar, Ver exemplo e Enviar .xlsx, para o ranking ficar à vista). */
+function fecharMenu(){
+  try{const o=window.bootstrap&&bootstrap.Offcanvas.getInstance($('menu'));if(o)o.hide()}catch(e){}
+}
+/* O Sheets em pt-BR às vezes lê uma nota como "6,5" como data (6 de maio) e a exporta como número de série.
+   Por isso, número de série em maio volta a ser dia + 0,5. Fora disso o valor segue sem conversão e cai no aviso de nota fora de 6 a 10. */
+const num=v=>{
+  if(typeof v==='number'&&v>=40000){const d=new Date(Math.round((v-25569)*864e5));if(d.getUTCMonth()===4){convertidas++;return d.getUTCDate()+.5}return v}
+  const m=String(v??'').replace(',','.').match(/\d+(\.\d+)?/);return m?parseFloat(m[0]):NaN};
+const f1=n=>Number.isInteger(n)?String(n):n.toFixed(1).replace('.',',');
+
+/* EDIÇÃO: por padrão é o ano do calendário (em 1º de janeiro a página passa sozinha para a nova edição).
+   Para forçar uma edição específica, troque null pelo ano, por exemplo 2026. */
+const EDICAO_MANUAL=null;
+let ATUAL=EDICAO_MANUAL||new Date().getFullYear();
+
+/* Listas oficiais das finalistas, uma por edição. A posição na lista é o número da candidata (1ª = nº 1, 2ª = nº 2...).
+   Ao definir as finalistas de uma nova edição, acrescente aqui o ano e os nomes, por exemplo  2027:[ 'Nome 1', 'Nome 2' ].
+   Enquanto não houver lista para o ano (caso de 2027), os nomes NÃO são usados: a candidata aparece como "Candidata nº 01", "nº 02"... */
+const LISTAS={
+  2026:[
+  'Alana Braga Fonsêca',
+  'Emilly Vitória Brígido Santos',
+  'Estefani da Silva Macedo',
+  'Esther Nayara Almeida Cardoso',
+  'Giovanna da Silva Marques Santos',
+  'Grasiele Vale dos Santos Felício',
+  'Laura Alves Freitas',
+  'Maria Eduarda Gomes da Silva',
+  'Natasha Dionízio Ristich',
+  'Nicole Freitas',
+  'Quezia da Costa Silverio',
+  'Rafaela Viana Pena',
+  'Stefany Bosse Teixeira',
+  'Tayna Rita de França Souza',
+  'Thalia Freitas de Lima',
+  'Thiffany Gabrielly Costa de Oliveira',
+  'Ystefane Vitória Nicodemos de Oliveira'
+  ]
+};
+/* Quantas finalistas a edição tem, para edições SEM lista de nomes. Ex.: 2027:12.
+   Serve para a página descartar colunas antigas e vazias do formulário.
+   Sem informar, vale o maior número entre as listas cadastradas. */
+const NUM_CANDIDATAS={};
+const maxCand=()=>NUM_CANDIDATAS[ATUAL]||(LISTAS[ATUAL]||[]).length||Math.max(0,...Object.values(LISTAS).map(l=>l.length));
+/* Nomes só aparecem nas edições que têm lista em LISTAS (hoje, só 2026).
+   Edição sem lista (2027 em diante): a candidata é identificada apenas pelo número, mesmo que o título
+   da coluna do formulário traga um nome antigo. */
+const nomeCand=(chave,orig,ano)=>{
+  const L=LISTAS[ano]||[],i=parseInt(chave,10);
+  if(i>=1&&L[i-1])return L[i-1];
+  const soNumero=/^\d+$/.test(String(chave));
+  if(soNumero&&!LISTAS[ano])return 'Candidata nº '+String(chave).padStart(2,'0');
+  return orig||('Candidata nº '+String(chave).padStart(2,'0'));
+};
+const numCand=(chave,ano)=>{const L=LISTAS[ano]||[],i=parseInt(chave,10);return i>=1&&L[i-1]?String(i).padStart(2,'0'):''};
+
+/* Ano de uma resposta, a partir do carimbo de data/hora (número serial do Excel, Date ou texto como 27/11/2026 14:30). */
+const reData=/^(carimbo|timestamp|marca temporal|data\/hora|data e hora)/;
+function anoDe(v){
+  if(v===null||v===undefined||v==='')return NaN;
+  if(v instanceof Date)return v.getFullYear();
+  if(typeof v==='number')return v>=30000&&v<80000?new Date(Math.round((v-25569)*864e5)).getUTCFullYear():NaN;
+  const m=String(v).match(/(?:^|\D)((?:19|20)\d{2})(?:\D|$)/);return m?+m[1]:NaN;
+}
+function colData(h,m){
+  const i=h.findIndex(x=>reData.test(norm(x)));if(i>=0)return i;
+  const am=m.slice(1,40).map(r=>r&&r[0]).filter(v=>v!==null&&v!==undefined&&v!=='');
+  return am.length&&am.filter(v=>!isNaN(anoDe(v))).length/am.length>.8?0:-1;
+}
+/* Guarda as linhas originais de cada aba, separadas por ano, para o download das edições anteriores. */
+function guardarBruto(wb,sn){
+  const m=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:null});
+  if(m.length<2)return;
+  const cd=colData(m[0].map(x=>String(x??'')),m);
+  m.slice(1).forEach(r=>{
+    if(!r||r.every(x=>x===null||x===undefined||String(x).trim()===''))return;
+    let ano=cd>=0?anoDe(r[cd]):NaN;if(isNaN(ano))ano=ATUAL;
+    const b=brutas[ano]=brutas[ano]||{},a=b[sn]=b[sn]||{cab:m[0],cd,linhas:[]};a.linhas.push(r);
+  });
+}
+
+let buscando=false,buscarAtual=null,geracao=0;
+let aval=[],alertas=[],timer=null,ultimo='',ultimoEd='',abertos=new Set(),aba='podio',todos={},brutas={};
+
+function carregar(silencioso){
+  const m=$('link').value.match(/\/d\/([\w-]+)/);
+  if(!m){if(!silencioso)alert('Cole o link completo da planilha do Google Sheets.');return}
+  const url=`https://docs.google.com/spreadsheets/d/${m[1]}/export?format=xlsx`;
+  const minha=++geracao;buscando=false;
+  const buscar=()=>{
+    /* Não busca com a aba oculta nem enquanto a busca anterior não terminou. */
+    if(buscando||document.hidden)return;
+    buscando=true;
+    fetch(url).then(r=>{
+      if(!r.ok){const e=new Error('http');e.status=r.status;throw e}
+      return r.arrayBuffer();
+    }).then(b=>{
+      if(minha!==geracao)return;
+      const u=new Uint8Array(b);
+      /* Arquivo .xlsx começa com "PK". Se não começar, o Google devolveu uma página (login ou erro). */
+      if(u[0]!==0x50||u[1]!==0x4B){const e=new Error('naoxlsx');throw e}
+      processar(XLSX.read(u,{type:'array'}),'Google Sheets');
+    }).catch(e=>{
+      if(minha!==geracao)return;
+      let msg='⚠️ Não consegui abrir a planilha. Confira o link e se ela está compartilhada como “qualquer pessoa com o link”.';
+      if(e instanceof TypeError)msg='⚠️ Sem conexão com o Google Sheets (internet fora do ar ou bloqueio de rede). Tento de novo automaticamente.';
+      else if(e.message==='naoxlsx'||e.status===401||e.status===403)msg='⚠️ A planilha não está pública: o Google pediu login. Compartilhe como “qualquer pessoa com o link”.';
+      else if(e.status===404)msg='⚠️ Planilha não encontrada. Confira o link.';
+      else if(e.status)msg='⚠️ O Google respondeu com erro ('+e.status+'). Tento de novo automaticamente.';
+      else if(e.message)msg='⚠️ A planilha foi baixada, mas deu erro ao ler: '+esc(e.message);
+      $('status').innerHTML=msg;
+    }).finally(()=>{if(minha===geracao)buscando=false});
+  };
+  $('status').textContent='Carregando a planilha...';
+  clearInterval(timer);buscarAtual=buscar;buscar();timer=setInterval(buscar,10000);
+}
+function lerArquivo(i){
+  const f=i.files[0];if(!f)return;clearInterval(timer);timer=null;buscarAtual=null;geracao++;
+  const r=new FileReader();r.onload=()=>{processar(XLSX.read(new Uint8Array(r.result),{type:'array'}),f.name);fecharMenu()};r.readAsArrayBuffer(f);
+}
+
+/* Formato novo: uma aba por jurado (um formulário cada), candidatas em colunas.
+   Colunas "Beleza Plástica - Nome" e "Simpatia e Elegância - Nome". Sem nome no título,
+   usa a ordem das colunas (1ª Beleza com 1ª Simpatia, e assim por diante).
+   Colunas vazias (campos que saíram do formulário) são ignoradas sem aviso. */
+function lerLargo(wb,sn,mapa){
+  const m=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:null});
+  if(!m.length)return false;
+  let h=(m[0]||[]).map(x=>String(x??'')),cb=[],cs=[];
+  h.forEach((x,i)=>{const n=norm(x);if(n.startsWith('beleza'))cb.push(i);else if(n.startsWith('simpatia'))cs.push(i)});
+  if(cb.length<2&&cs.length<2)return false;
+  /* O formulário foi editado várias vezes e deixou colunas antigas, sempre vazias, no meio das notas.
+     Se há mais colunas do que candidatas, descarta as que não têm nenhuma resposta em toda a aba. */
+  const temDado=i=>m.slice(1).some(r=>r&&r[i]!==null&&r[i]!==undefined&&String(r[i]).trim()!=='');
+  const limpa=cols=>cols.length>maxCand()?cols.filter(temDado):cols;
+  cb=limpa(cb);cs=limpa(cs);
+  const nome=i=>{const x=h[i].match(/^[^-–—]*[-–—]\s*(.+)$/);return x?x[1].trim():''};
+  const chaveDe=s=>{const nn=s.match(/^\D*(\d+)\D*$/);return nn?String(parseInt(nn[1],10)):norm(s)};
+  const vazio=v=>v===null||v===undefined||String(v).trim()==='';
+  const cands=[];
+  if(cb.concat(cs).every(nome)){
+    const por={};
+    [[cb,'b'],[cs,'s']].forEach(([cols,t])=>cols.forEach(i=>{
+      const n=nome(i),k=chaveDe(n),c=por[k]||(por[k]={chave:k,orig:n,b:-1,s:-1});
+      if(c[t]>=0)alertas.push(`Aba ${sn}: a candidata ${nomeCand(c.chave,c.orig,ATUAL)} aparece em mais de uma coluna de ${t==='b'?'Beleza':'Simpatia'}. Vale a primeira.`);else c[t]=i;
+    }));
+    cands.push(...Object.values(por));
+  }else{
+    for(let j=0;j<Math.max(cb.length,cs.length);j++)cands.push({chave:String(j+1),orig:'',b:j<cb.length?cb[j]:-1,s:j<cs.length?cs[j]:-1});
+  }
+  const cj=h.findIndex(x=>/^(jurad|avaliador)/.test(norm(x))),t=sn.match(/(\d+)\s*$/),abaJur=t&&/^(respostas|form responses)/i.test(sn.trim())?'Jurado '+t[1]:sn.trim(),vistos=new Set();
+  const cd=colData(h,m);let semData=0;
+  m.slice(1).forEach((r,ri)=>{
+    if(!r)return;
+    const jur=(cj>=0&&!vazio(r[cj])?String(r[cj]).trim():'')||abaJur,lin=ri+2;let tem=false;
+    /* A edição é o ano do carimbo de data/hora da resposta. Sem data, vale a edição atual. */
+    let ano=cd>=0?anoDe(r[cd]):NaN;const sem=isNaN(ano);if(sem)ano=ATUAL;
+    const avisa=msg=>{if(ano===ATUAL)alertas.push(msg)};
+    cands.forEach(c=>{
+      const vb=c.b>=0?r[c.b]:null,vs=c.s>=0?r[c.s]:null;
+      /* Falta uma das notas (ou as duas): campo vazio, ignora em silêncio. */
+      if(vazio(vb)||vazio(vs))return;
+      const b=num(vb),s=num(vs),nc=nomeCand(c.chave,c.orig,ano);
+      if(isNaN(b)||isNaN(s))return;
+      [['Beleza Plástica',b],['Simpatia e Elegância',s]].forEach(([n,v])=>{if(v<6||v>10)avisa(`Aba ${sn}, linha ${lin}: nota de ${n} fora de 6 a 10 (${v}), dada por ${jur} à candidata ${nc}.`)});
+      tem=true;(mapa[ano]=mapa[ano]||{})[c.chave+'|'+norm(jur)]={chave:c.chave,cand:nc,jur,b,s};
+    });
+    if(tem){if(sem)semData++;const k=ano+'|'+norm(jur);if(vistos.has(k))avisa(`Aba ${sn}, linha ${lin}: ${jur} enviou o formulário mais de uma vez. Vale a resposta mais recente.`);vistos.add(k)}
+  });
+  if(semData)alertas.push(`Aba ${sn}: ${semData} resposta(s) sem data de envio foram contadas na edição ${ATUAL}. Confira a coluna “Carimbo de data/hora”.`);
+  return true;
+}
+
+function processar(wb,origem){
+  ATUAL=EDICAO_MANUAL||new Date().getFullYear();
+  alertas=[];brutas={};convertidas=0;let achou=false;const mapa={};
+  for(const sn of wb.SheetNames){
+    if(lerLargo(wb,sn,mapa)){achou=true;guardarBruto(wb,sn);continue}
+    /* Formato antigo: uma linha por jurado e candidata */
+    const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{defval:null});
+    if(!rows.length)continue;
+    const cols=Object.keys(rows[0]),ach=t=>cols.find(c=>t.some(x=>norm(c).startsWith(x)))||cols.find(c=>t.some(x=>norm(c).includes(x)));
+    const cB=ach(['beleza']),cS=ach(['simpatia']);
+    let cJ=ach(['jurad','avaliador']),cC=ach(['candidat','competidor','numero','n°','nº']);
+    const ehJur=col=>{const a=rows.slice(0,30).map(r=>String(r[col]??'')).filter(Boolean);return a.length>0&&a.filter(x=>/jurad|avaliador/i.test(x)).length/a.length>.5};
+    const jc=cols.find(ehJur);
+    if(jc){const antigoJ=cJ;cJ=jc;if(cC===jc)cC=antigoJ}
+    if(!cB||!cS||!cJ||!cC)continue;
+    achou=true;guardarBruto(wb,sn);
+    const cD=cols.find(c=>reData.test(norm(c)));let semData=0;
+    rows.forEach((r,i)=>{
+      const cand=String(r[cC]??'').trim(),jur=String(r[cJ]??'').trim();
+      if(!cand||!jur)return;
+      const b=num(r[cB]),s=num(r[cS]);
+      if(isNaN(b)||isNaN(s))return; /* nota em branco: ignora em silêncio */
+      let ano=cD?anoDe(r[cD]):NaN;if(isNaN(ano)){ano=ATUAL;semData++}
+      const avisa=msg=>{if(ano===ATUAL)alertas.push(msg)},mp=mapa[ano]=mapa[ano]||{};
+      const nn=cand.match(/^\D*(\d+)\D*$/),chave=nn?String(parseInt(nn[1],10)):norm(cand),k=chave+'|'+norm(jur);
+      const nomeFinal=nn?nomeCand(chave,'Candidata nº '+nn[1].padStart(2,'0'),ano):cand;
+      [['Beleza Plástica',b],['Simpatia e Elegância',s]].forEach(([n,v])=>{if(v<6||v>10)avisa(`Aba ${sn}, linha ${i+2}: nota de ${n} fora de 6 a 10 (${v}), dada por ${jur} à candidata ${nomeFinal}.`)});
+      if(mp[k])avisa(`Aba ${sn}, linha ${i+2}: ${jur} avaliou a candidata ${nomeFinal} mais de uma vez. Vale a última linha.`);
+      mp[k]={chave,cand:nomeFinal,jur,b,s};
+    });
+    if(semData)alertas.push(`Aba ${sn}: ${semData} linha(s) sem data de envio foram contadas na edição ${ATUAL}.`);
+  }
+  if(!achou){$('status').innerHTML='⚠️ Não encontrei colunas de notas (Beleza e Simpatia) em nenhuma aba.';return}
+  if(convertidas)alertas.push(`${convertidas} nota(s) chegaram da planilha como data (ex.: 6,5 virou 06/05) e foram convertidas automaticamente. Para evitar, formate as colunas de nota como Número na planilha.`);
+  const maxAno=Math.max(0,...Object.keys(mapa).map(Number));
+  const relogio=(!EDICAO_MANUAL&&maxAno>ATUAL)?` ⚠️ A planilha tem respostas de ${maxAno}, mas o relógio deste aparelho indica ${ATUAL}. Confira a data e a hora do dispositivo.`:'';
+  todos=mapa;aval=Object.values(mapa[ATUAL]||{});
+  desenharEdicoes();
+  if(!aval.length){
+    $('status').innerHTML=`🟡 Edição ${ATUAL} aberta: planilha lida, mas ainda não há notas válidas desta edição.${anosAnteriores().length?' As edições anteriores continuam disponíveis para download, mais abaixo.':''}${relogio}`;
+    $('resultado').innerHTML='';ultimo='';return}
+  $('status').innerHTML=`🟢 Edição ${ATUAL}: dados de ${esc(origem)} atualizados às ${new Date().toLocaleTimeString('pt-BR')}.${relogio}`;
+  desenhar();
+}
+function exemplo(){
+  clearInterval(timer);timer=null;buscarAtual=null;geracao++;const J=['Jurado A','Jurado B','Jurado C','Jurado D','Jurado E'];alertas=[];aval=[];
+  for(let c=1;c<=11;c++)J.forEach(j=>{if(c===11&&j==='Jurado E')return;const r=()=>6+Math.floor(Math.random()*9)/2;aval.push({chave:String(c),cand:nomeCand(c,'',ATUAL),jur:j,b:r(),s:r()})});
+  $('status').textContent='Mostrando dados de exemplo (sorteados). Nada foi lido da planilha.';desenhar();
+}
+function calcular(av){
+  const corte=$('corte').checked,por={};
+  (av||aval).forEach(a=>(por[a.chave]=por[a.chave]||{chave:a.chave,cand:a.cand,ev:[]}).ev.push(a));
+  const lista=Object.values(por).map(c=>{
+    let ev=c.ev.slice().sort((x,y)=>(x.b+x.s)-(y.b+y.s));
+    const cortou=corte&&ev.length>=4;if(cortou)ev=ev.slice(1,-1);
+    const n=ev.length,sb=ev.reduce((t,e)=>t+e.b,0),ss=ev.reduce((t,e)=>t+e.s,0);
+    return{...c,n,cortou,mb:sb,ms:ss,soma:sb+ss,media:sb+ss,qtd:c.ev.length};
+  });
+  const freq={};lista.forEach(c=>freq[c.qtd]=(freq[c.qtd]||0)+1);
+  const padrao=+Object.keys(freq).sort((a,b)=>freq[b]-freq[a]||b-a)[0]||0;
+  lista.forEach(c=>{c.dif=c.qtd-padrao});
+  lista.sort((a,b)=>b.media-a.media||b.mb-a.mb||b.ms-a.ms||(parseInt(a.chave)||0)-(parseInt(b.chave)||0));
+  /* Empate: mesma nota final e mesmas somas de Beleza e Simpatia. Ficam na mesma posição (1º, 1º, 3º...). */
+  lista.forEach((c,i)=>{const p=lista[i-1];c.pos=p&&p.media===c.media&&p.mb===c.mb&&p.ms===c.ms?p.pos:i+1});
+  lista.forEach(c=>{c.emp=lista.filter(o=>o.pos===c.pos).length>1});
+  return{lista,nj:padrao};
+}
+function trocar(a){aba=a;ultimo='';desenhar()}
+function desenhar(){
+  if(!aval.length)return;
+  const{lista,nj}=calcular(),t3=lista.slice(0,3);
+  const grupos={};lista.filter(c=>c.emp&&c.pos<=3).forEach(c=>(grupos[c.pos]=grupos[c.pos]||[]).push(c.cand));
+  const empates=Object.entries(grupos).map(([p,n])=>`Empate em ${p}º lugar: ${n.join(', ')}. A organização precisa decidir o desempate.`);
+  const empAlem=lista.filter(c=>c.pos<=3).length>3;
+  const tudo=empates.concat(lista.filter(c=>c.dif).map(c=>`${c.cand} tem ${c.qtd} nota(s), mas o padrão é ${nj}.`)).concat(alertas);
+  const ordem=[1,0,2].filter(i=>t3[i]),medalhas=['🥇','🥈','🥉'],nomesMed=['ouro','prata','bronze'];
+  const podio=`<div class="podio" role="group" aria-label="Pódio">${ordem.map(i=>`<div class="pod p${t3[i].pos}"><div class="medalha" role="img" aria-label="Medalha de ${nomesMed[t3[i].pos-1]}">${medalhas[t3[i].pos-1]}</div><div class="lugar">${t3[i].pos}º</div><div class="nome">${esc(t3[i].cand)}</div><div class="nota">${f1(t3[i].media)}</div><div class="rot">pontos${t3[i].emp?' · empate':''}</div></div>`).join('')}</div><div class="base-podio"></div>${empAlem?'<p class="small text-danger text-center mt-2">Há mais candidatas empatadas nas três primeiras posições do que cabem no pódio. Veja a aba Notas.</p>':''}`;
+  const linhas=lista.map((c,i)=>{
+    const det=c.ev.slice().sort((x,y)=>x.jur.localeCompare(y.jur)).map(e=>`<tr><td>${esc(e.jur)}</td><td>${f1(e.b)}</td><td>${f1(e.s)}</td><td><strong>${f1(e.b+e.s)}</strong></td></tr>`).join('');
+    const nc=numCand(c.chave,ATUAL);
+    return`<tr class="${c.pos<=3?'top3':''}"><td class="pos">${c.pos}º</td><td>${nc?`<span class="text-secondary small me-1">nº ${nc}</span>`:''}<strong>${esc(c.cand)}</strong>${c.emp?' <span class="badge text-bg-warning">empate</span>':''}${c.dif?`<div class="small text-danger fw-semibold">⚠️ Tem ${c.qtd} nota(s), mas o padrão é ${nj}: ${c.dif<0?'pode ter entrado uma nota errada ou falta lançar.':'há nota a mais, confira se não foi duplicada.'}</div>`:''}
+      <details data-k="${esc(c.chave)}" ${abertos.has(c.chave)?'open':''}><summary>Notas por jurado</summary><table class="mini table table-sm mb-0"><thead><tr><th>Jurado</th><th>Beleza</th><th>Simpatia</th><th>Total</th></tr></thead><tbody>${det}</tbody></table>${c.cortou?'<div class="small text-secondary">Maior e menor nota descartadas no cálculo.</div>':''}</details></td>
+      <td class="text-center">${f1(c.mb)}</td><td class="text-center">${f1(c.ms)}</td><td class="text-center tot">${f1(c.media)}</td><td class="text-center">${c.qtd}/${nj}</td></tr>`}).join('');
+  const notas=`<div class="cartao table-responsive"><table class="table align-middle mb-0"><caption class="visually-hidden">Ranking geral das candidatas</caption><thead><tr><th scope="col">Pos.</th><th scope="col">Candidata</th><th scope="col" class="text-center">Beleza (soma)</th><th scope="col" class="text-center">Simpatia (soma)</th><th scope="col" class="text-center">Nota final</th><th scope="col" class="text-center">Jurados</th></tr></thead><tbody>${linhas}</tbody></table></div>
+  <p class="small text-secondary mt-2">${lista.length} candidata(s). Padrão detectado: ${nj} nota(s) por candidata. Nota final = soma das notas de Beleza e Simpatia de todos os jurados (máximo ${20*nj}).</p>
+  ${tudo.length?`<div class="alert alert-warning no-print"><strong>⚠️ ${tudo.length} aviso(s) nos dados</strong><ul class="mb-0 small">${tudo.slice(0,15).map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>`:''}`;
+  const abas=`<ul class="nav nav-pills mb-3 no-print" aria-label="Escolha a visualização"><li class="nav-item"><button class="nav-link ${aba==='podio'?'active':''}" aria-pressed="${aba==='podio'}" onclick="trocar('podio')">🏆 Pódio</button></li><li class="nav-item"><button class="nav-link ${aba==='notas'?'active':''}" aria-pressed="${aba==='notas'}" onclick="trocar('notas')">📋 Notas${tudo.length?` <span class="badge text-bg-warning">${tudo.length}</span>`:''}</button></li></ul>`;
+  const html=`<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3 no-print"><h2 class="fs-4 fw-bold mb-0">Ranking geral <span class="fs-6 fw-semibold text-secondary">· Edição ${ATUAL}</span></h2><div class="d-flex gap-2"><button class="btn btn-sm btn-outline-dark" onclick="window.print()">Imprimir</button><button class="btn btn-sm btn-success" onclick="exportar()">Exportar Excel</button></div></div>
+  ${abas}
+  ${aba==='podio'?podio:notas}`;
+  if(html===ultimo)return;ultimo=html;$('resultado').innerHTML=html;
+}
+$('resultado').addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k===undefined)return;e.target.open?abertos.add(k):abertos.delete(k);ultimo=''},true);
+function abasRanking(wb,av){
+  const{lista}=calcular(av);
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(lista.map((c,i)=>({'Posição':c.pos,'Candidata':c.cand,'Soma Beleza Plástica':c.mb,'Soma Simpatia e Elegância':c.ms,'Nota final':c.media,'Jurados':c.n}))),'Ranking');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(av.map(a=>({'Candidata':a.cand,'Jurado':a.jur,'Beleza Plástica':a.b,'Simpatia e Elegância':a.s,'Total':a.b+a.s}))),'Notas por jurado');
+}
+function exportar(){
+  const wb=XLSX.utils.book_new();abasRanking(wb,aval);
+  XLSX.writeFile(wb,`Ranking_Miss_Guarulhos_${ATUAL}.xlsx`);
+}
+
+/* Edições anteriores: não entram no ranking, mas ficam disponíveis para download. */
+const anosAnteriores=()=>[...new Set([...Object.keys(todos),...Object.keys(brutas)].map(Number))].filter(a=>a&&a!==ATUAL).sort((a,b)=>b-a);
+function desenharEdicoes(){
+  const anos=anosAnteriores();
+  const html=anos.length?`<div class="cartao p-3 p-md-4 mt-4 no-print"><h2 class="fs-5 fw-bold">Edições anteriores</h2><p class="small text-secondary">Estas edições não entram no ranking acima, mas continuam guardadas na planilha. Cada arquivo traz o ranking, as notas por jurado e as respostas originais da edição. O descarte da maior e da menor nota segue a opção marcada em “Link da planilha e opções”, no menu.</p><div class="d-flex flex-wrap gap-2">${anos.map(a=>{const n=Object.keys(todos[a]||{}).length;return`<button class="btn btn-outline-dark" onclick="baixarEdicao(${a})">⬇️ Baixar edição ${a} <span class="small text-secondary">(${n} avaliação(ões))</span></button>`}).join('')}</div></div>`:'';
+  if(html===ultimoEd)return;ultimoEd=html;$('edicoes').innerHTML=html;
+}
+function baixarEdicao(ano){
+  const av=Object.values(todos[ano]||{}),wb=XLSX.utils.book_new();
+  if(av.length)abasRanking(wb,av);
+  const usados=new Set(wb.SheetNames);
+  Object.entries(brutas[ano]||{}).forEach(([sn,b])=>{
+    const ws=XLSX.utils.aoa_to_sheet([b.cab,...b.linhas]);
+    if(b.cd>=0)b.linhas.forEach((r,i)=>{const c=ws[XLSX.utils.encode_cell({r:i+1,c:b.cd})];if(c&&typeof c.v==='number'&&c.v>=30000)c.z='dd/mm/yyyy hh:mm:ss'});
+    const base=sn.replace(/[\\\/?*\[\]:]/g,'-').slice(0,31);let nome=base,n=2;
+    while(usados.has(nome))nome=base.slice(0,28)+' '+n++;
+    usados.add(nome);XLSX.utils.book_append_sheet(wb,ws,nome);
+  });
+  if(!wb.SheetNames.length){alert('Não há dados da edição '+ano+' na planilha.');return}
+  XLSX.writeFile(wb,`Miss_Guarulhos_edicao_${ano}.xlsx`);
+}
+// Carrega automaticamente ao abrir a página, usando o link já salvo
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&buscarAtual)buscarAtual()});
+carregar(true);
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apuração Miss Guarulhos</title>
 <link rel="icon" href="logo.png">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;800&display=swap" rel="stylesheet">
