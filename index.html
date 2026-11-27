@@ -147,7 +147,7 @@ function lerLargo(wb,sn,mapa){
     if(cb.length!==cs.length)alertas.push(`Aba ${sn}: ${cb.length} colunas de Beleza e ${cs.length} de Simpatia. Confira o formulário.`);
     for(let j=0;j<Math.max(cb.length,cs.length);j++)cands.push({chave:String(j+1),cand:'Candidata nº '+String(j+1).padStart(2,'0'),b:j<cb.length?cb[j]:-1,s:j<cs.length?cs[j]:-1});
   }
-  const cj=h.findIndex(x=>/^(jurad|avaliador)/.test(norm(x))),t=sn.match(/(\d+)\s*$/),abaJur=t?'Jurado '+t[1]:sn,vistos=new Set();
+  const cj=h.findIndex(x=>/^(jurad|avaliador)/.test(norm(x))),t=sn.match(/(\d+)\s*$/),abaJur=t&&/^(respostas|form responses)/i.test(sn.trim())?'Jurado '+t[1]:sn.trim(),vistos=new Set();
   m.slice(1).forEach((r,ri)=>{
     if(!r)return;
     const jur=(cj>=0&&!vazio(r[cj])?String(r[cj]).trim():'')||abaJur,lin=ri+2;let tem=false;
