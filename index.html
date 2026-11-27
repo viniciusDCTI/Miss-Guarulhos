@@ -72,7 +72,7 @@ details.cartao>summary{color:var(--tinta);font-size:1.15rem;font-weight:700}
       <div class="col-md-6 passo"><b>3</b><span>A página carrega sozinha ao abrir e o ranking atualiza a cada 10 segundos. Se trocar o link, clique em <strong>Recarregar</strong>.</span></div>
       <div class="col-md-6 passo"><b>4</b><span>Sem internet? Envie o arquivo .xlsx baixado da planilha. Use <strong>Ver exemplo</strong> para testar.</span></div>
     </div>
-    <p class="small text-secondary mt-3 mb-0">Em cada aba, as colunas de nota devem começar com <em>Beleza Plástica</em> e <em>Simpatia e Elegância</em>, seguidas do nome da candidata, por exemplo <em>Beleza Plástica - Miss Fulana 1</em>. O jurado é identificado pelo número da aba (aba 1 = Jurado 1), ou pela coluna <em>Jurado</em>, se ela estiver preenchida. O formato antigo (uma linha por jurado e candidata) continua funcionando.</p>
+    <p class="small text-secondary mt-3 mb-0">Em cada aba, as colunas de nota devem começar com <em>Beleza Plástica</em> e <em>Simpatia e Elegância</em>, seguidas do nome da candidata, por exemplo <em>Beleza Plástica - Miss Fulana 1</em>. O número da candidata (1, 2, 3…) segue a lista de finalistas e o nome dela aparece no pódio. Campos vazios (de perguntas que saíram do formulário) são ignorados. O jurado é identificado pelo número da aba (aba 1 = Jurado 1), ou pela coluna <em>Jurado</em>, se ela estiver preenchida. O formato antigo (uma linha por jurado e candidata) continua funcionando.</p>
     <div class="mt-3"><strong class="small">Quantos jurados?</strong><ul class="small text-secondary mb-0"><li>Pode ter 5 jurados ou menos. Não é preciso informar nada.</li><li>O sistema conta quantas avaliações cada candidata recebeu e adota como padrão o número mais comum (por exemplo, 4 e 4 e 4: o padrão é 4).</li><li>Se uma candidata tiver mais ou menos avaliações que o padrão, aparece um aviso: pode ter entrado uma nota errada, um nome diferente ou faltar lançar.</li><li>Se um jurado enviar o formulário mais de uma vez, vale a resposta mais recente.</li></ul></div>
   </div></details>
 
@@ -106,6 +106,30 @@ const num=v=>{
   if(typeof v==='number'&&v>=40000){const d=new Date(Math.round((v-25569)*864e5));return d.getUTCMonth()===4?d.getUTCDate()+.5:v}
   const m=String(v??'').replace(',','.').match(/\d+(\.\d+)?/);return m?parseFloat(m[0]):NaN};
 const f1=n=>Number.isInteger(n)?String(n):n.toFixed(1).replace('.',',');
+
+/* Lista oficial das finalistas. A posição na lista é o número da candidata (1ª = nº 1, 2ª = nº 2...). */
+const NOMES=[
+  'Alana Braga Fonsêca',
+  'Emilly Vitória Brígido Santos',
+  'Estefani da Silva Macedo',
+  'Esther Nayara Almeida Cardoso',
+  'Giovanna da Silva Marques Santos',
+  'Grasiele Vale dos Santos Felício',
+  'Laura Alves Freitas',
+  'Maria Eduarda Gomes da Silva',
+  'Natasha Dionízio Ristich',
+  'Nicole Freitas',
+  'Quezia da Costa Silverio',
+  'Rafaela Viana Pena',
+  'Stefany Bosse Teixeira',
+  'Tayna Rita de França Souza',
+  'Thalia Freitas de Lima',
+  'Thiffany Gabrielly Costa de Oliveira',
+  'Ystefane Vitória Nicodemos de Oliveira'
+];
+const nomeCand=(chave,orig)=>{const i=parseInt(chave,10);return(i>=1&&NOMES[i-1])||orig||('Candidata nº '+String(chave).padStart(2,'0'))};
+const numCand=chave=>{const i=parseInt(chave,10);return i>=1&&NOMES[i-1]?String(i).padStart(2,'0'):''};
+
 let aval=[],alertas=[],timer=null,ultimo='',abertos=new Set(),aba='podio';
 
 function carregar(silencioso){
@@ -124,13 +148,19 @@ function lerArquivo(i){
 
 /* Formato novo: uma aba por jurado (um formulário cada), candidatas em colunas.
    Colunas "Beleza Plástica - Nome" e "Simpatia e Elegância - Nome". Sem nome no título,
-   usa a ordem das colunas (1ª Beleza com 1ª Simpatia, e assim por diante). */
+   usa a ordem das colunas (1ª Beleza com 1ª Simpatia, e assim por diante).
+   Colunas vazias (campos que saíram do formulário) são ignoradas sem aviso. */
 function lerLargo(wb,sn,mapa){
   const m=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:null});
   if(!m.length)return false;
-  const h=(m[0]||[]).map(x=>String(x??'')),cb=[],cs=[];
+  let h=(m[0]||[]).map(x=>String(x??'')),cb=[],cs=[];
   h.forEach((x,i)=>{const n=norm(x);if(n.startsWith('beleza'))cb.push(i);else if(n.startsWith('simpatia'))cs.push(i)});
   if(cb.length<2&&cs.length<2)return false;
+  /* O formulário foi editado várias vezes e deixou colunas antigas, sempre vazias, no meio das notas.
+     Se há mais colunas do que candidatas, descarta as que não têm nenhuma resposta em toda a aba. */
+  const temDado=i=>m.slice(1).some(r=>r&&r[i]!==null&&r[i]!==undefined&&String(r[i]).trim()!=='');
+  const limpa=cols=>cols.length>NOMES.length?cols.filter(temDado):cols;
+  cb=limpa(cb);cs=limpa(cs);
   const nome=i=>{const x=h[i].match(/^[^-–—]*[-–—]\s*(.+)$/);return x?x[1].trim():''};
   const chaveDe=s=>{const nn=s.match(/^\D*(\d+)\D*$/);return nn?String(parseInt(nn[1],10)):norm(s)};
   const vazio=v=>v===null||v===undefined||String(v).trim()==='';
@@ -138,14 +168,12 @@ function lerLargo(wb,sn,mapa){
   if(cb.concat(cs).every(nome)){
     const por={};
     [[cb,'b'],[cs,'s']].forEach(([cols,t])=>cols.forEach(i=>{
-      const n=nome(i),k=chaveDe(n),c=por[k]||(por[k]={chave:k,cand:n,b:-1,s:-1});
-      if(c[t]>=0)alertas.push(`Aba ${sn}: a candidata ${n} aparece em mais de uma coluna de ${t==='b'?'Beleza':'Simpatia'}. Vale a primeira.`);else c[t]=i;
+      const n=nome(i),k=chaveDe(n),c=por[k]||(por[k]={chave:k,cand:nomeCand(k,n),b:-1,s:-1});
+      if(c[t]>=0)alertas.push(`Aba ${sn}: a candidata ${c.cand} aparece em mais de uma coluna de ${t==='b'?'Beleza':'Simpatia'}. Vale a primeira.`);else c[t]=i;
     }));
     cands.push(...Object.values(por));
   }else{
-    alertas.push(`Aba ${sn}: as colunas de nota não trazem o nome da candidata (ex.: “Beleza Plástica - Nome”). Usei a ordem das colunas.`);
-    if(cb.length!==cs.length)alertas.push(`Aba ${sn}: ${cb.length} colunas de Beleza e ${cs.length} de Simpatia. Confira o formulário.`);
-    for(let j=0;j<Math.max(cb.length,cs.length);j++)cands.push({chave:String(j+1),cand:'Candidata nº '+String(j+1).padStart(2,'0'),b:j<cb.length?cb[j]:-1,s:j<cs.length?cs[j]:-1});
+    for(let j=0;j<Math.max(cb.length,cs.length);j++)cands.push({chave:String(j+1),cand:nomeCand(j+1),b:j<cb.length?cb[j]:-1,s:j<cs.length?cs[j]:-1});
   }
   const cj=h.findIndex(x=>/^(jurad|avaliador)/.test(norm(x))),t=sn.match(/(\d+)\s*$/),abaJur=t&&/^(respostas|form responses)/i.test(sn.trim())?'Jurado '+t[1]:sn.trim(),vistos=new Set();
   m.slice(1).forEach((r,ri)=>{
@@ -153,9 +181,10 @@ function lerLargo(wb,sn,mapa){
     const jur=(cj>=0&&!vazio(r[cj])?String(r[cj]).trim():'')||abaJur,lin=ri+2;let tem=false;
     cands.forEach(c=>{
       const vb=c.b>=0?r[c.b]:null,vs=c.s>=0?r[c.s]:null;
-      if(vazio(vb)&&vazio(vs))return;
+      /* Falta uma das notas (ou as duas): campo vazio, ignora em silêncio. */
+      if(vazio(vb)||vazio(vs))return;
       const b=num(vb),s=num(vs);
-      if(isNaN(b)||isNaN(s)){alertas.push(`Aba ${sn}, linha ${lin}: ${jur} deixou uma das notas da candidata ${c.cand} em branco. Avaliação ignorada.`);return}
+      if(isNaN(b)||isNaN(s))return;
       [['Beleza Plástica',b],['Simpatia e Elegância',s]].forEach(([n,v])=>{if(v<6||v>10)alertas.push(`Aba ${sn}, linha ${lin}: nota de ${n} fora de 6 a 10 (${v}), dada por ${jur} à candidata ${c.cand}.`)});
       tem=true;mapa[c.chave+'|'+norm(jur)]={chave:c.chave,cand:c.cand,jur,b,s};
     });
@@ -183,11 +212,12 @@ function processar(wb,origem){
       const cand=String(r[cC]??'').trim(),jur=String(r[cJ]??'').trim();
       if(!cand||!jur)return;
       const b=num(r[cB]),s=num(r[cS]);
-      if(isNaN(b)||isNaN(s)){alertas.push(`Aba ${sn}, linha ${i+2}: ${jur} deixou uma das notas da candidata ${cand} em branco. Avaliação ignorada.`);return}
-      [['Beleza Plástica',b],['Simpatia e Elegância',s]].forEach(([n,v])=>{if(v<6||v>10)alertas.push(`Aba ${sn}, linha ${i+2}: nota de ${n} fora de 6 a 10 (${v}), dada por ${jur} à candidata ${cand}.`)});
+      if(isNaN(b)||isNaN(s))return; /* nota em branco: ignora em silêncio */
       const nn=cand.match(/^\D*(\d+)\D*$/),chave=nn?String(parseInt(nn[1],10)):norm(cand),k=chave+'|'+norm(jur);
-      if(mapa[k])alertas.push(`Aba ${sn}, linha ${i+2}: ${jur} avaliou a candidata ${cand} mais de uma vez. Vale a última linha.`);
-      mapa[k]={chave,cand:nn?'Candidata nº '+nn[1].padStart(2,'0'):cand,jur,b,s};
+      const nomeFinal=nn?nomeCand(chave,'Candidata nº '+nn[1].padStart(2,'0')):cand;
+      [['Beleza Plástica',b],['Simpatia e Elegância',s]].forEach(([n,v])=>{if(v<6||v>10)alertas.push(`Aba ${sn}, linha ${i+2}: nota de ${n} fora de 6 a 10 (${v}), dada por ${jur} à candidata ${nomeFinal}.`)});
+      if(mapa[k])alertas.push(`Aba ${sn}, linha ${i+2}: ${jur} avaliou a candidata ${nomeFinal} mais de uma vez. Vale a última linha.`);
+      mapa[k]={chave,cand:nomeFinal,jur,b,s};
     });
   }
   if(!achou){$('status').innerHTML='⚠️ Não encontrei colunas de notas (Beleza e Simpatia) em nenhuma aba.';return}
@@ -198,7 +228,7 @@ function processar(wb,origem){
 }
 function exemplo(){
   clearInterval(timer);const J=['Jurado A','Jurado B','Jurado C','Jurado D','Jurado E'];alertas=[];aval=[];
-  for(let c=1;c<=11;c++)J.forEach(j=>{if(c===11&&j==='Jurado E')return;const r=()=>6+Math.floor(Math.random()*9)/2;aval.push({chave:String(c),cand:'Candidata nº '+String(c).padStart(2,'0'),jur:j,b:r(),s:r()})});
+  for(let c=1;c<=11;c++)J.forEach(j=>{if(c===11&&j==='Jurado E')return;const r=()=>6+Math.floor(Math.random()*9)/2;aval.push({chave:String(c),cand:nomeCand(c),jur:j,b:r(),s:r()})});
   $('status').textContent='Mostrando dados de exemplo (sorteados). Nada foi lido da planilha.';desenhar();
 }
 function calcular(){
@@ -225,7 +255,8 @@ function desenhar(){
   const podio=`<div class="podio">${ordem.map(i=>`<div class="pod p${i+1}"><div class="medalha">${medalhas[i]}</div><div class="lugar">${i+1}º</div><div class="nome">${esc(t3[i].cand)}</div><div class="nota">${f1(t3[i].media)}</div><div class="rot">pontos</div></div>`).join('')}</div><div class="base-podio"></div>`;
   const linhas=lista.map((c,i)=>{
     const det=c.ev.slice().sort((x,y)=>x.jur.localeCompare(y.jur)).map(e=>`<tr><td>${esc(e.jur)}</td><td>${f1(e.b)}</td><td>${f1(e.s)}</td><td><strong>${f1(e.b+e.s)}</strong></td></tr>`).join('');
-    return`<tr class="${i<3?'top3':''}"><td class="pos">${i+1}º</td><td><strong>${esc(c.cand)}</strong>${c.dif?`<div class="small text-danger fw-semibold">⚠️ Tem ${c.qtd} nota(s), mas o padrão é ${nj}: ${c.dif<0?'pode ter entrado uma nota errada ou falta lançar.':'há nota a mais, confira se não foi duplicada.'}</div>`:''}
+    const nc=numCand(c.chave);
+    return`<tr class="${i<3?'top3':''}"><td class="pos">${i+1}º</td><td>${nc?`<span class="text-secondary small me-1">nº ${nc}</span>`:''}<strong>${esc(c.cand)}</strong>${c.dif?`<div class="small text-danger fw-semibold">⚠️ Tem ${c.qtd} nota(s), mas o padrão é ${nj}: ${c.dif<0?'pode ter entrado uma nota errada ou falta lançar.':'há nota a mais, confira se não foi duplicada.'}</div>`:''}
       <details data-k="${esc(c.chave)}" ${abertos.has(c.chave)?'open':''}><summary>Notas por jurado</summary><table class="mini table table-sm mb-0"><thead><tr><th>Jurado</th><th>Beleza</th><th>Simpatia</th><th>Total</th></tr></thead><tbody>${det}</tbody></table>${c.cortou?'<div class="small text-secondary">Maior e menor nota descartadas no cálculo.</div>':''}</details></td>
       <td class="text-center">${f1(c.mb)}</td><td class="text-center">${f1(c.ms)}</td><td class="text-center tot">${f1(c.media)}</td><td class="text-center">${c.qtd}/${nj}</td></tr>`}).join('');
   const notas=`<div class="cartao table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Pos.</th><th>Candidata</th><th class="text-center">Beleza (soma)</th><th class="text-center">Simpatia (soma)</th><th class="text-center">Nota final</th><th class="text-center">Jurados</th></tr></thead><tbody>${linhas}</tbody></table></div>
