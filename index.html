@@ -67,13 +67,13 @@ details.cartao>summary{color:var(--tinta);font-size:1.15rem;font-weight:700}
 
   <details class="cartao p-3 p-md-4 mb-3 no-print"><summary>Como usar</summary><div class="mt-3">
     <div class="row g-3">
-      <div class="col-md-6 passo"><b>1</b><span>Os jurados lançam as notas na planilha do Google (uma linha por jurado e candidata).</span></div>
+      <div class="col-md-6 passo"><b>1</b><span>Cada jurado responde ao <strong>seu próprio formulário</strong>. As respostas de cada formulário caem em uma aba da planilha (<em>Respostas ao formulário 1</em>, <em>2</em>, <em>3</em>…).</span></div>
       <div class="col-md-6 passo"><b>2</b><span>A planilha precisa estar compartilhada como <em>“qualquer pessoa com o link”</em>. O link já vem salvo na página.</span></div>
       <div class="col-md-6 passo"><b>3</b><span>A página carrega sozinha ao abrir e o ranking atualiza a cada 10 segundos. Se trocar o link, clique em <strong>Recarregar</strong>.</span></div>
       <div class="col-md-6 passo"><b>4</b><span>Sem internet? Envie o arquivo .xlsx baixado da planilha. Use <strong>Ver exemplo</strong> para testar.</span></div>
     </div>
-    <p class="small text-secondary mt-3 mb-0">A planilha precisa ter colunas com os nomes <em>Candidata</em>, <em>Jurado</em>, <em>Beleza</em> e <em>Simpatia</em>. O sistema reconhece as colunas sozinho.</p>
-    <div class="mt-3"><strong class="small">Quantos jurados?</strong><ul class="small text-secondary mb-0"><li>Pode ter 5 jurados ou menos. Não é preciso informar nada.</li><li>O sistema conta quantas avaliações cada candidata recebeu e adota como padrão o número mais comum (por exemplo, 4 e 4 e 4: o padrão é 4).</li><li>Se uma candidata tiver mais ou menos avaliações que o padrão, aparece um aviso: pode ter entrado uma nota errada, um nome de jurado diferente ou faltar lançar.</li></ul></div>
+    <p class="small text-secondary mt-3 mb-0">Em cada aba, as colunas de nota devem começar com <em>Beleza Plástica</em> e <em>Simpatia e Elegância</em>, seguidas do nome da candidata, por exemplo <em>Beleza Plástica - Miss Fulana 1</em>. O jurado é identificado pelo número da aba (aba 1 = Jurado 1), ou pela coluna <em>Jurado</em>, se ela estiver preenchida. O formato antigo (uma linha por jurado e candidata) continua funcionando.</p>
+    <div class="mt-3"><strong class="small">Quantos jurados?</strong><ul class="small text-secondary mb-0"><li>Pode ter 5 jurados ou menos. Não é preciso informar nada.</li><li>O sistema conta quantas avaliações cada candidata recebeu e adota como padrão o número mais comum (por exemplo, 4 e 4 e 4: o padrão é 4).</li><li>Se uma candidata tiver mais ou menos avaliações que o padrão, aparece um aviso: pode ter entrado uma nota errada, um nome diferente ou faltar lançar.</li><li>Se um jurado enviar o formulário mais de uma vez, vale a resposta mais recente.</li></ul></div>
   </div></details>
 
   <details class="cartao p-3 p-md-4 mb-4 no-print"><summary>Link da planilha e opções</summary><div class="mt-3">
@@ -121,9 +121,54 @@ function lerArquivo(i){
   const f=i.files[0];if(!f)return;clearInterval(timer);
   const r=new FileReader();r.onload=()=>processar(XLSX.read(new Uint8Array(r.result),{type:'array'}),f.name);r.readAsArrayBuffer(f);
 }
+
+/* Formato novo: uma aba por jurado (um formulário cada), candidatas em colunas.
+   Colunas "Beleza Plástica - Nome" e "Simpatia e Elegância - Nome". Sem nome no título,
+   usa a ordem das colunas (1ª Beleza com 1ª Simpatia, e assim por diante). */
+function lerLargo(wb,sn,mapa){
+  const m=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:null});
+  if(!m.length)return false;
+  const h=(m[0]||[]).map(x=>String(x??'')),cb=[],cs=[];
+  h.forEach((x,i)=>{const n=norm(x);if(n.startsWith('beleza'))cb.push(i);else if(n.startsWith('simpatia'))cs.push(i)});
+  if(cb.length<2&&cs.length<2)return false;
+  const nome=i=>{const x=h[i].match(/^[^-–—]*[-–—]\s*(.+)$/);return x?x[1].trim():''};
+  const chaveDe=s=>{const nn=s.match(/^\D*(\d+)\D*$/);return nn?String(parseInt(nn[1],10)):norm(s)};
+  const vazio=v=>v===null||v===undefined||String(v).trim()==='';
+  const cands=[];
+  if(cb.concat(cs).every(nome)){
+    const por={};
+    [[cb,'b'],[cs,'s']].forEach(([cols,t])=>cols.forEach(i=>{
+      const n=nome(i),k=chaveDe(n),c=por[k]||(por[k]={chave:k,cand:n,b:-1,s:-1});
+      if(c[t]>=0)alertas.push(`Aba ${sn}: a candidata ${n} aparece em mais de uma coluna de ${t==='b'?'Beleza':'Simpatia'}. Vale a primeira.`);else c[t]=i;
+    }));
+    cands.push(...Object.values(por));
+  }else{
+    alertas.push(`Aba ${sn}: as colunas de nota não trazem o nome da candidata (ex.: “Beleza Plástica - Nome”). Usei a ordem das colunas.`);
+    if(cb.length!==cs.length)alertas.push(`Aba ${sn}: ${cb.length} colunas de Beleza e ${cs.length} de Simpatia. Confira o formulário.`);
+    for(let j=0;j<Math.max(cb.length,cs.length);j++)cands.push({chave:String(j+1),cand:'Candidata nº '+String(j+1).padStart(2,'0'),b:j<cb.length?cb[j]:-1,s:j<cs.length?cs[j]:-1});
+  }
+  const cj=h.findIndex(x=>/^(jurad|avaliador)/.test(norm(x))),t=sn.match(/(\d+)\s*$/),abaJur=t?'Jurado '+t[1]:sn,vistos=new Set();
+  m.slice(1).forEach((r,ri)=>{
+    if(!r)return;
+    const jur=(cj>=0&&!vazio(r[cj])?String(r[cj]).trim():'')||abaJur,lin=ri+2;let tem=false;
+    cands.forEach(c=>{
+      const vb=c.b>=0?r[c.b]:null,vs=c.s>=0?r[c.s]:null;
+      if(vazio(vb)&&vazio(vs))return;
+      const b=num(vb),s=num(vs);
+      if(isNaN(b)||isNaN(s)){alertas.push(`Aba ${sn}, linha ${lin}: ${jur} deixou uma das notas da candidata ${c.cand} em branco. Avaliação ignorada.`);return}
+      [['Beleza Plástica',b],['Simpatia e Elegância',s]].forEach(([n,v])=>{if(v<6||v>10)alertas.push(`Aba ${sn}, linha ${lin}: nota de ${n} fora de 6 a 10 (${v}), dada por ${jur} à candidata ${c.cand}.`)});
+      tem=true;mapa[c.chave+'|'+norm(jur)]={chave:c.chave,cand:c.cand,jur,b,s};
+    });
+    if(tem){const k=norm(jur);if(vistos.has(k))alertas.push(`Aba ${sn}, linha ${lin}: ${jur} enviou o formulário mais de uma vez. Vale a resposta mais recente.`);vistos.add(k)}
+  });
+  return true;
+}
+
 function processar(wb,origem){
   alertas=[];let achou=false;const mapa={};
   for(const sn of wb.SheetNames){
+    if(lerLargo(wb,sn,mapa)){achou=true;continue}
+    /* Formato antigo: uma linha por jurado e candidata */
     const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{defval:null});
     if(!rows.length)continue;
     const cols=Object.keys(rows[0]),ach=t=>cols.find(c=>t.some(x=>norm(c).startsWith(x)))||cols.find(c=>t.some(x=>norm(c).includes(x)));
@@ -145,8 +190,9 @@ function processar(wb,origem){
       mapa[k]={chave,cand:nn?'Candidata nº '+nn[1].padStart(2,'0'):cand,jur,b,s};
     });
   }
-  if(!achou){$('status').innerHTML='⚠️ Não encontrei colunas de Candidata, Jurado, Beleza e Simpatia em nenhuma aba.';return}
+  if(!achou){$('status').innerHTML='⚠️ Não encontrei colunas de notas (Beleza e Simpatia) em nenhuma aba.';return}
   aval=Object.values(mapa);
+  if(!aval.length){$('status').innerHTML='🟡 Planilha lida, mas ainda não há notas válidas.';$('resultado').innerHTML='';ultimo='';return}
   $('status').innerHTML=`🟢 Dados de ${esc(origem)} atualizados às ${new Date().toLocaleTimeString('pt-BR')}.`;
   desenhar();
 }
