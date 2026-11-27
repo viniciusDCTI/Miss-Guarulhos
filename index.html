@@ -9,16 +9,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--ouro:#c9962b;--ouro-claro:#f6ecd2;--tinta:#161616;--fundo:#f5f4f1;--bs-body-font-family:'Montserrat',system-ui,sans-serif}
-body{background:var(--fundo);color:var(--tinta)}
+body{background:var(--fundo);color:var(--tinta);font-size:1.05rem;line-height:1.6}
 .topo{background:#fff;border-bottom:3px solid var(--ouro);position:relative}
-.topo img{max-height:84px;max-width:100%}
+.topo img{max-height:130px;max-width:100%}
 .btn-menu{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;padding:0;border:2px solid var(--tinta);border-radius:10px;background:#fff;color:var(--tinta)}
 .btn-menu:hover,.btn-menu:focus-visible{background:var(--tinta);color:var(--ouro);border-color:var(--tinta)}
 .btn-menu svg{width:24px;height:24px}
 .painel-menu{--bs-offcanvas-width:min(560px,100vw)}
 .painel-menu .offcanvas-header{border-bottom:3px solid var(--ouro)}
 .painel-menu .offcanvas-title{font-weight:800}
-.painel-menu h3{font-size:1.1rem;font-weight:700}
+.painel-menu .accordion-header{margin:0;font-size:1rem}
+.painel-menu .accordion-button{font-weight:700;font-size:1.05rem;color:var(--tinta)}
+.painel-menu .accordion-button:not(.collapsed){background:var(--ouro-claro);color:var(--tinta);box-shadow:none}
+.painel-menu .accordion-button:focus{box-shadow:0 0 0 .2rem rgba(201,150,43,.35)}
+.painel-menu .accordion-body{padding:1.1rem 1rem 1.4rem}
 .btn-ouro{background:var(--ouro);border-color:var(--ouro);color:#fff;font-weight:600}
 .btn-ouro:hover{background:#a97d1f;border-color:#a97d1f;color:#fff}
 .cartao{background:#fff;border:1px solid #e6e2d8;border-radius:14px}
@@ -26,38 +30,39 @@ body{background:var(--fundo);color:var(--tinta)}
 .passo b{flex:0 0 30px;height:30px;border-radius:50%;background:var(--tinta);color:var(--ouro);display:grid;place-items:center;font-size:14px}
 
 /* Pódio: três degraus de alturas diferentes */
-.podio{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:end;max-width:760px;margin:10px auto 0}
-.pod{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:18px 10px;border-radius:16px 16px 0 0;background:#fff;border:2px solid #e6e2d8;border-bottom:0;box-shadow:0 -4px 18px rgba(0,0,0,.06)}
+.podio{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:18px;align-items:end;max-width:880px;margin:28px auto 0}
+.pod{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:28px 16px;border-radius:16px 16px 0 0;background:#fff;border:2px solid #e6e2d8;border-bottom:0;box-shadow:0 -4px 18px rgba(0,0,0,.06)}
 .pod .medalha{font-size:2.2rem;line-height:1}
 .pod .lugar{font-weight:800;font-size:2.4rem;line-height:1;color:var(--ouro);margin-top:6px}
-.pod .nome{font-weight:600;margin-top:10px;line-height:1.2}
-.pod .nota{font-size:1.6rem;font-weight:800;margin-top:auto;padding-top:12px}
-.pod .rot{font-size:.75rem;opacity:.7}
-.pod.p1{min-height:320px;background:linear-gradient(180deg,#2a2a2a,var(--tinta));color:#fff;border-color:var(--ouro);padding-top:26px}
+.pod .nome{font-weight:600;font-size:1.1rem;margin-top:16px;line-height:1.3}
+.pod .nota{font-size:1.9rem;font-weight:800;margin-top:auto;padding-top:20px}
+.pod .rot{font-size:.85rem;opacity:.7}
+.pod.p1{min-height:380px;background:linear-gradient(180deg,#2a2a2a,var(--tinta));color:#fff;border-color:var(--ouro);padding-top:36px}
 .pod.p1 .medalha{font-size:2.8rem}
 .pod.p1 .lugar{font-size:3rem}
-.pod.p1 .nota{color:var(--ouro);font-size:2rem}
-.pod.p2{min-height:240px;border-color:#9aa3ad}
-.pod.p3{min-height:185px;border-color:#b86b34}
-.base-podio{max-width:760px;margin:0 auto 8px;height:12px;border-radius:0 0 10px 10px;background:var(--ouro)}
+.pod.p1 .nota{color:var(--ouro);font-size:2.3rem}
+.pod.p2{min-height:290px;border-color:#9aa3ad}
+.pod.p3{min-height:225px;border-color:#b86b34}
+.base-podio{max-width:880px;margin:0 auto 28px;height:12px;border-radius:0 0 10px 10px;background:var(--ouro)}
 
 table{font-variant-numeric:tabular-nums}
+.cartao .table:not(.mini)>:not(caption)>*>*{padding:.95rem .9rem}
 .pos{font-weight:800;color:var(--ouro);font-size:1.15rem}
 .tot{font-weight:800}
 tr.top3 td{background:var(--ouro-claro)}
 details summary{cursor:pointer;color:#6b6b6b;font-size:.85rem}
 .mini td,.mini th{font-size:.82rem;padding:.25rem .5rem}
-.nav-pills .nav-link{color:var(--tinta);font-weight:600}
+.nav-pills .nav-link{color:var(--tinta);font-weight:600;padding:.65rem 1.3rem;font-size:1.05rem}
 .nav-pills .nav-link.active{background:var(--tinta);color:var(--ouro)}
 @media(max-width:640px){
-  .topo img{max-height:64px}
-  .podio{gap:6px}
-  .pod{padding:12px 4px}
-  .pod .nome{font-size:.8rem}
+  .topo img{max-height:92px}
+  .podio{gap:8px}
+  .pod{padding:16px 6px}
+  .pod .nome{font-size:.88rem;margin-top:12px}
   .pod .lugar{font-size:1.8rem}.pod.p1 .lugar{font-size:2.2rem}
   .pod .medalha,.pod.p1 .medalha{font-size:1.8rem}
-  .pod .nota,.pod.p1 .nota{font-size:1.2rem}
-  .pod.p1{min-height:270px}.pod.p2{min-height:210px}.pod.p3{min-height:160px}
+  .pod .nota,.pod.p1 .nota{font-size:1.35rem}
+  .pod.p1{min-height:310px}.pod.p2{min-height:245px}.pod.p3{min-height:195px}
 }
 @media print{.no-print{display:none!important}body{background:#fff}}
 </style>
@@ -65,7 +70,7 @@ details summary{cursor:pointer;color:#6b6b6b;font-size:.85rem}
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
 </head>
 <body>
-<header class="topo py-2 text-center">
+<header class="topo py-3 text-center">
   <button class="btn-menu no-print" type="button" data-bs-toggle="offcanvas" data-bs-target="#menu" aria-controls="menu" aria-label="Abrir menu">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
@@ -79,52 +84,70 @@ details summary{cursor:pointer;color:#6b6b6b;font-size:.85rem}
     <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fechar menu"></button>
   </div>
   <div class="offcanvas-body">
+    <div class="accordion accordion-flush" id="menuAcc">
 
-    <section class="mb-4">
-      <h3>Link da planilha e opções</h3>
-      <div class="row g-2">
-        <div class="col-12"><input id="link" class="form-control" placeholder="Cole o link da planilha do Google Sheets" value="https://docs.google.com/spreadsheets/d/15E3sipel4J_ZlefJgY7MqyHSG2l5vXrW3AFZbr2R0Gs/edit?resourcekey=&gid=1220697420#gid=1220697420"></div>
-        <div class="col-12 d-flex flex-wrap gap-2">
-          <button class="btn btn-ouro flex-fill" onclick="carregar();fecharMenu()">Recarregar</button>
-          <label class="btn btn-outline-dark mb-0">Enviar .xlsx<input type="file" id="arq" accept=".xlsx,.xls,.csv" hidden onchange="lerArquivo(this)"></label>
-          <button class="btn btn-outline-secondary" onclick="exemplo();fecharMenu()">Ver exemplo</button>
-        </div>
+      <div class="accordion-item">
+        <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#acLink" aria-expanded="false" aria-controls="acLink">Link da planilha e opções</button></h3>
+        <div id="acLink" class="accordion-collapse collapse" data-bs-parent="#menuAcc"><div class="accordion-body">
+          <div class="row g-2">
+            <div class="col-12"><input id="link" class="form-control" placeholder="Cole o link da planilha do Google Sheets" value="https://docs.google.com/spreadsheets/d/15E3sipel4J_ZlefJgY7MqyHSG2l5vXrW3AFZbr2R0Gs/edit?resourcekey=&gid=1220697420#gid=1220697420"></div>
+            <div class="col-12 d-flex flex-wrap gap-2">
+              <button class="btn btn-ouro flex-fill" onclick="carregar();fecharMenu()">Recarregar</button>
+              <label class="btn btn-outline-dark mb-0">Enviar .xlsx<input type="file" id="arq" accept=".xlsx,.xls,.csv" hidden onchange="lerArquivo(this)"></label>
+              <button class="btn btn-outline-secondary" onclick="exemplo();fecharMenu()">Ver exemplo</button>
+            </div>
+          </div>
+          <div class="form-check form-switch mt-3">
+            <input class="form-check-input" type="checkbox" id="corte" onchange="desenhar()">
+            <label class="form-check-label small" for="corte">Descartar a maior e a menor nota de cada candidata (precisa de 4 jurados ou mais)</label>
+          </div>
+        </div></div>
       </div>
-      <div class="form-check form-switch mt-3">
-        <input class="form-check-input" type="checkbox" id="corte" onchange="desenhar()">
-        <label class="form-check-label small" for="corte">Descartar a maior e a menor nota de cada candidata (precisa de 4 jurados ou mais)</label>
-      </div>
-    </section>
 
-    <section>
-      <h3>Como usar</h3>
-      <div class="row g-3">
-        <div class="col-12 passo"><b>1</b><span>Cada jurado responde ao <strong>seu próprio formulário</strong>. As respostas de cada formulário caem em uma aba da planilha (<em>Respostas ao formulário 1</em>, <em>2</em>, <em>3</em>…).</span></div>
-        <div class="col-12 passo"><b>2</b><span>A planilha precisa estar compartilhada como <em>“qualquer pessoa com o link”</em>. O link já vem salvo na página.</span></div>
-        <div class="col-12 passo"><b>3</b><span>A página carrega sozinha ao abrir e o ranking atualiza a cada 10 segundos. Se trocar o link, clique em <strong>Recarregar</strong>.</span></div>
-        <div class="col-12 passo"><b>4</b><span>Sem internet? Envie o arquivo .xlsx baixado da planilha. Use <strong>Ver exemplo</strong> para testar.</span></div>
+      <div class="accordion-item">
+        <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#acUsar" aria-expanded="false" aria-controls="acUsar">Como usar</button></h3>
+        <div id="acUsar" class="accordion-collapse collapse" data-bs-parent="#menuAcc"><div class="accordion-body">
+          <div class="row g-3">
+            <div class="col-12 passo"><b>1</b><span>Cada jurado responde ao <strong>seu próprio formulário</strong>. As respostas de cada formulário caem em uma aba da planilha (<em>Respostas ao formulário 1</em>, <em>2</em>, <em>3</em>…).</span></div>
+            <div class="col-12 passo"><b>2</b><span>A planilha precisa estar compartilhada como <em>“qualquer pessoa com o link”</em>. O link já vem salvo na página.</span></div>
+            <div class="col-12 passo"><b>3</b><span>A página carrega sozinha ao abrir e o ranking atualiza a cada 10 segundos. Se trocar o link, clique em <strong>Recarregar</strong>.</span></div>
+            <div class="col-12 passo"><b>4</b><span>Sem internet? Envie o arquivo .xlsx baixado da planilha. Use <strong>Ver exemplo</strong> para testar.</span></div>
+          </div>
+          <p class="small text-secondary mt-3 mb-0">Em cada aba, as colunas de nota devem começar com <em>Beleza Plástica</em> e <em>Simpatia e Elegância</em>, seguidas do nome da candidata, por exemplo <em>Beleza Plástica - Miss Fulana 1</em>. O número da candidata (1, 2, 3…) segue a lista de finalistas. Em 2026 o nome dela aparece no pódio; a partir de 2027 as candidatas são identificadas só pelo número (ex.: <em>Candidata nº 01</em>), a menos que se cadastre uma lista nova. Campos vazios (de perguntas que saíram do formulário) são ignorados. O jurado é identificado pelo número da aba (aba 1 = Jurado 1), ou pela coluna <em>Jurado</em>, se ela estiver preenchida. O formato antigo (uma linha por jurado e candidata) continua funcionando.</p>
+        </div></div>
       </div>
-      <p class="small text-secondary mt-3 mb-0">Em cada aba, as colunas de nota devem começar com <em>Beleza Plástica</em> e <em>Simpatia e Elegância</em>, seguidas do nome da candidata, por exemplo <em>Beleza Plástica - Miss Fulana 1</em>. O número da candidata (1, 2, 3…) segue a lista de finalistas. Em 2026 o nome dela aparece no pódio; a partir de 2027 as candidatas são identificadas só pelo número (ex.: <em>Candidata nº 01</em>), a menos que se cadastre uma lista nova. Campos vazios (de perguntas que saíram do formulário) são ignorados. O jurado é identificado pelo número da aba (aba 1 = Jurado 1), ou pela coluna <em>Jurado</em>, se ela estiver preenchida. O formato antigo (uma linha por jurado e candidata) continua funcionando.</p>
-      <div class="mt-3"><strong class="small">Quantos jurados?</strong><ul class="small text-secondary mb-0"><li>Pode ter 5 jurados ou menos. Não é preciso informar nada.</li><li>O sistema conta quantas avaliações cada candidata recebeu e adota como padrão o número mais comum (por exemplo, 4 e 4 e 4: o padrão é 4).</li><li>Se uma candidata tiver mais ou menos avaliações que o padrão, aparece um aviso: pode ter entrado uma nota errada, um nome diferente ou faltar lançar.</li><li>Se um jurado enviar o formulário mais de uma vez, vale a resposta mais recente.</li></ul></div>
-      <div class="mt-3"><strong class="small">Edições por ano</strong><ul class="small text-secondary mb-0"><li>Cada resposta pertence à edição do ano em que foi enviada (coluna <em>Carimbo de data/hora</em> da planilha).</li><li>O ranking mostra só a edição do ano atual. Em 1º de janeiro a página começa vazia e já fica aberta para as respostas da nova edição, sem precisar mexer em nada.</li><li>As edições anteriores continuam guardadas na planilha e podem ser baixadas em Excel no quadro <em>Edições anteriores</em>, no fim da página.</li><li>Não apague as respostas antigas nem a coluna de data da planilha: é ela que separa uma edição da outra.</li></ul></div>
-    </section>
 
+      <div class="accordion-item">
+        <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#acJurados" aria-expanded="false" aria-controls="acJurados">Quantos jurados?</button></h3>
+        <div id="acJurados" class="accordion-collapse collapse" data-bs-parent="#menuAcc"><div class="accordion-body">
+          <ul class="small text-secondary mb-0"><li>Pode ter 5 jurados ou menos. Não é preciso informar nada.</li><li>O sistema conta quantas avaliações cada candidata recebeu e adota como padrão o número mais comum (por exemplo, 4 e 4 e 4: o padrão é 4).</li><li>Se uma candidata tiver mais ou menos avaliações que o padrão, aparece um aviso: pode ter entrado uma nota errada, um nome diferente ou faltar lançar.</li><li>Se um jurado enviar o formulário mais de uma vez, vale a resposta mais recente.</li></ul>
+        </div></div>
+      </div>
+
+      <div class="accordion-item">
+        <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#acEdicoes" aria-expanded="false" aria-controls="acEdicoes">Edições por ano</button></h3>
+        <div id="acEdicoes" class="accordion-collapse collapse" data-bs-parent="#menuAcc"><div class="accordion-body">
+          <ul class="small text-secondary mb-0"><li>Cada resposta pertence à edição do ano em que foi enviada (coluna <em>Carimbo de data/hora</em> da planilha).</li><li>O ranking mostra só a edição do ano atual. Em 1º de janeiro a página começa vazia e já fica aberta para as respostas da nova edição, sem precisar mexer em nada.</li><li>As edições anteriores continuam guardadas na planilha e podem ser baixadas em Excel no quadro <em>Edições anteriores</em>, no fim da página.</li><li>Não apague as respostas antigas nem a coluna de data da planilha: é ela que separa uma edição da outra.</li></ul>
+        </div></div>
+      </div>
+
+    </div>
   </div>
 </div>
 
-<main class="container py-4" style="max-width:1050px">
-  <section class="mb-4">
-    <h1 class="fw-800 fs-2" style="font-weight:800">Apuração do concurso</h1>
-    <p class="text-secondary mb-0">Acompanhe o ranking das candidatas em tempo real. Cada jurado dá duas notas, <strong>Beleza Plástica</strong> e <strong>Simpatia e Elegância</strong> (de 6 a 10, de 0,5 em 0,5). A soma das duas é a nota do jurado, e o ranking usa a soma das notas de todos os jurados.</p>
+<main class="container py-5" style="max-width:1100px">
+  <section class="mb-5">
+    <h1 class="fw-800 fs-1 mb-3" style="font-weight:800">Apuração do concurso</h1>
+    <p class="text-secondary mb-0" style="font-size:1.1rem;line-height:1.7">Acompanhe o ranking das candidatas em tempo real. Cada jurado dá duas notas, <strong>Beleza Plástica</strong> e <strong>Simpatia e Elegância</strong> (de 6 a 10, de 0,5 em 0,5). A soma das duas é a nota do jurado, e o ranking usa a soma das notas de todos os jurados.</p>
   </section>
 
-  <div id="status" class="alert alert-light border small py-2 no-print">Carregando a planilha...</div>
+  <div id="status" class="alert alert-light border py-3 px-4 mb-5 no-print">Carregando a planilha...</div>
 
   <div id="resultado"></div>
   <div id="edicoes"></div>
 </main>
 
-<footer class="text-center small text-secondary pb-4">Critério de desempate: maior soma em Beleza Plástica, depois em Simpatia e Elegância. Se ainda houver igualdade, as candidatas ficam empatadas na mesma posição e a organização decide.</footer>
+<footer class="text-center small text-secondary px-3 pt-4 pb-5">Critério de desempate: maior soma em Beleza Plástica, depois em Simpatia e Elegância. Se ainda houver igualdade, as candidatas ficam empatadas na mesma posição e a organização decide.</footer>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -389,10 +412,10 @@ function desenhar(){
       <details data-k="${esc(c.chave)}" ${abertos.has(c.chave)?'open':''}><summary>Notas por jurado</summary><table class="mini table table-sm mb-0"><thead><tr><th>Jurado</th><th>Beleza</th><th>Simpatia</th><th>Total</th></tr></thead><tbody>${det}</tbody></table>${c.cortou?'<div class="small text-secondary">Maior e menor nota descartadas no cálculo.</div>':''}</details></td>
       <td class="text-center">${f1(c.mb)}</td><td class="text-center">${f1(c.ms)}</td><td class="text-center tot">${f1(c.media)}</td><td class="text-center">${c.qtd}/${nj}</td></tr>`}).join('');
   const notas=`<div class="cartao table-responsive"><table class="table align-middle mb-0"><caption class="visually-hidden">Ranking geral das candidatas</caption><thead><tr><th scope="col">Pos.</th><th scope="col">Candidata</th><th scope="col" class="text-center">Beleza (soma)</th><th scope="col" class="text-center">Simpatia (soma)</th><th scope="col" class="text-center">Nota final</th><th scope="col" class="text-center">Jurados</th></tr></thead><tbody>${linhas}</tbody></table></div>
-  <p class="small text-secondary mt-2">${lista.length} candidata(s). Padrão detectado: ${nj} nota(s) por candidata. Nota final = soma das notas de Beleza e Simpatia de todos os jurados (máximo ${20*nj}).</p>
-  ${tudo.length?`<div class="alert alert-warning no-print"><strong>⚠️ ${tudo.length} aviso(s) nos dados</strong><ul class="mb-0 small">${tudo.slice(0,15).map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>`:''}`;
-  const abas=`<ul class="nav nav-pills mb-3 no-print" aria-label="Escolha a visualização"><li class="nav-item"><button class="nav-link ${aba==='podio'?'active':''}" aria-pressed="${aba==='podio'}" onclick="trocar('podio')">🏆 Pódio</button></li><li class="nav-item"><button class="nav-link ${aba==='notas'?'active':''}" aria-pressed="${aba==='notas'}" onclick="trocar('notas')">📋 Notas${tudo.length?` <span class="badge text-bg-warning">${tudo.length}</span>`:''}</button></li></ul>`;
-  const html=`<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3 no-print"><h2 class="fs-4 fw-bold mb-0">Ranking geral <span class="fs-6 fw-semibold text-secondary">· Edição ${ATUAL}</span></h2><div class="d-flex gap-2"><button class="btn btn-sm btn-outline-dark" onclick="window.print()">Imprimir</button><button class="btn btn-sm btn-success" onclick="exportar()">Exportar Excel</button></div></div>
+  <p class="small text-secondary mt-3">${lista.length} candidata(s). Padrão detectado: ${nj} nota(s) por candidata. Nota final = soma das notas de Beleza e Simpatia de todos os jurados (máximo ${20*nj}).</p>
+  ${tudo.length?`<div class="alert alert-warning mt-4 no-print"><strong>⚠️ ${tudo.length} aviso(s) nos dados</strong><ul class="mb-0 small">${tudo.slice(0,15).map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>`:''}`;
+  const abas=`<ul class="nav nav-pills gap-2 mb-4 no-print" aria-label="Escolha a visualização"><li class="nav-item"><button class="nav-link ${aba==='podio'?'active':''}" aria-pressed="${aba==='podio'}" onclick="trocar('podio')">🏆 Pódio</button></li><li class="nav-item"><button class="nav-link ${aba==='notas'?'active':''}" aria-pressed="${aba==='notas'}" onclick="trocar('notas')">📋 Notas${tudo.length?` <span class="badge text-bg-warning">${tudo.length}</span>`:''}</button></li></ul>`;
+  const html=`<div class="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-4 no-print"><h2 class="fs-3 fw-bold mb-0">Ranking geral <span class="fs-6 fw-semibold text-secondary">· Edição ${ATUAL}</span></h2><div class="d-flex gap-2"><button class="btn btn-outline-dark" onclick="window.print()">Imprimir</button><button class="btn btn-success" onclick="exportar()">Exportar Excel</button></div></div>
   ${abas}
   ${aba==='podio'?podio:notas}`;
   if(html===ultimo)return;ultimo=html;$('resultado').innerHTML=html;
@@ -412,7 +435,7 @@ function exportar(){
 const anosAnteriores=()=>[...new Set([...Object.keys(todos),...Object.keys(brutas)].map(Number))].filter(a=>a&&a!==ATUAL).sort((a,b)=>b-a);
 function desenharEdicoes(){
   const anos=anosAnteriores();
-  const html=anos.length?`<div class="cartao p-3 p-md-4 mt-4 no-print"><h2 class="fs-5 fw-bold">Edições anteriores</h2><p class="small text-secondary">Estas edições não entram no ranking acima, mas continuam guardadas na planilha. Cada arquivo traz o ranking, as notas por jurado e as respostas originais da edição. O descarte da maior e da menor nota segue a opção marcada em “Link da planilha e opções”, no menu.</p><div class="d-flex flex-wrap gap-2">${anos.map(a=>{const n=Object.keys(todos[a]||{}).length;return`<button class="btn btn-outline-dark" onclick="baixarEdicao(${a})">⬇️ Baixar edição ${a} <span class="small text-secondary">(${n} avaliação(ões))</span></button>`}).join('')}</div></div>`:'';
+  const html=anos.length?`<div class="cartao p-4 p-md-5 mt-5 no-print"><h2 class="fs-4 fw-bold mb-3">Edições anteriores</h2><p class="small text-secondary">Estas edições não entram no ranking acima, mas continuam guardadas na planilha. Cada arquivo traz o ranking, as notas por jurado e as respostas originais da edição. O descarte da maior e da menor nota segue a opção marcada em “Link da planilha e opções”, no menu.</p><div class="d-flex flex-wrap gap-3">${anos.map(a=>{const n=Object.keys(todos[a]||{}).length;return`<button class="btn btn-outline-dark" onclick="baixarEdicao(${a})">⬇️ Baixar edição ${a} <span class="small text-secondary">(${n} avaliação(ões))</span></button>`}).join('')}</div></div>`:'';
   if(html===ultimoEd)return;ultimoEd=html;$('edicoes').innerHTML=html;
 }
 function baixarEdicao(ano){
